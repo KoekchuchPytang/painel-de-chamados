@@ -9,6 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -19,6 +21,7 @@
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }
