@@ -1,0 +1,16 @@
+{
+  "name": "painel-de-chamados",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mini help desk interno para estudo e portfólio",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
