@@ -19,7 +19,12 @@ export const Status = {
  * Ordem de avanço dos status usada pelas regras de status.
  * @type {Status[]}
  */
-export const ORDEM_STATUS = [Status.ABERTO, Status.EM_ANDAMENTO, Status.RESOLVIDO, Status.FECHADO];
+export const ORDEM_STATUS = [
+  Status.ABERTO,
+  Status.EM_ANDAMENTO,
+  Status.RESOLVIDO,
+  Status.FECHADO,
+];
 
 /** @typedef {'Hardware' | 'Software' | 'Rede' | 'Acesso' | 'Outros'} Categoria */
 /** @type {Categoria[]} */
@@ -31,4 +36,8 @@ export const PRIORIDADES = ['Baixa', 'Média', 'Alta', 'Crítica'];
 
 /** @typedef {'assumir' | 'mudarStatus' | 'fechar'} Acao */
 /** @type {{ ASSUMIR: Acao, MUDAR_STATUS: Acao, FECHAR: Acao }} */
-export const Acao = { ASSUMIR: 'assumir', MUDAR_STATUS: 'mudarStatus', FECHAR: 'fechar' };
+export const Acao = {
+  ASSUMIR: 'assumir',
+  MUDAR_STATUS: 'mudarStatus',
+  FECHAR: 'fechar',
+};

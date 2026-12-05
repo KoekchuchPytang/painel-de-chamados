@@ -66,7 +66,10 @@ export function validarDescricao(descricao) {
  * @returns {Erro|null}
  */
 export function validarCategoria(categoria) {
-  if (typeof categoria === 'string' && CATEGORIAS.includes(/** @type {any} */ (categoria))) {
+  if (
+    typeof categoria === 'string' &&
+    CATEGORIAS.includes(/** @type {any} */ (categoria))
+  ) {
     return null;
   }
   return {
@@ -81,7 +84,10 @@ export function validarCategoria(categoria) {
  * @returns {Erro|null}
  */
 export function validarPrioridade(prioridade) {
-  if (typeof prioridade === 'string' && PRIORIDADES.includes(/** @type {any} */ (prioridade))) {
+  if (
+    typeof prioridade === 'string' &&
+    PRIORIDADES.includes(/** @type {any} */ (prioridade))
+  ) {
     return null;
   }
   return {
@@ -114,7 +120,8 @@ export function validarSolicitante(solicitante) {
 export function validarChamado(dados) {
   // Dados ausentes ou que não são objeto são tratados como objeto sem campos.
   const origem = dados !== null && typeof dados === 'object' ? dados : {};
-  const { titulo, descricao, categoria, prioridade, solicitante } = /** @type {any} */ (origem);
+  const { titulo, descricao, categoria, prioridade, solicitante } =
+    /** @type {any} */ (origem);
 
   return [
     validarTitulo(titulo),
