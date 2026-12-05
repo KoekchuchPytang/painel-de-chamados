@@ -294,12 +294,12 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Confirmar que o PR 6 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/sessao-perfil`
     - _Requirements: 14.5, 14.6_
 
-  - [ ] 4.2 Criar `src/session/usuarios-demo.js` com `LISTA_DE_USUARIOS`
+  - [x] 4.2 Criar `src/session/usuarios-demo.js` com `LISTA_DE_USUARIOS`
     - Lista fixa e congelada (`Object.freeze` na lista e em cada usuário): Ana (Solicitante), Carlos (Atendente), Beatriz (Solicitante) e Diego (Atendente), usando as constantes de `Perfil` do domínio
     - Nomes não vazios e únicos; a interface não consegue alterar a lista
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 13.1_
 
-  - [ ] 4.3 Criar `src/session/sessao.js` com `criarSessao` (escolha, persistência e notificação do usuário atual)
+  - [x] 4.3 Criar `src/session/sessao.js` com `criarSessao` (escolha, persistência e notificação do usuário atual)
     - `criarSessao(armazenamento)` usa `globalThis.localStorage` somente quando nenhum for informado
     - Chave própria (por exemplo `'painel-de-chamados:usuario-atual'`) guardando só o nome do usuário atual, como texto puro
     - Na criação, ler o valor guardado; se ausente, vazio, diferente de qualquer nome da lista (sensível à caixa) ou se a leitura lançar erro, usar o primeiro Solicitante de `LISTA_DE_USUARIOS`
@@ -308,48 +308,48 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Não guardar dados de Chamados nem o perfil separadamente; todo acesso ao armazenamento fica em `src/session`; sem campo de nome livre, e o nome do solicitante e o usuário para assumir vêm de `obterUsuarioAtual()`
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 13.9, 13.12, 13.13_
 
-  - [ ]* 4.4 Escrever testes unitários em `src/session/usuarios-demo.test.js`
+  - [x]* 4.4 Escrever testes unitários em `src/session/usuarios-demo.test.js`
     - Ao menos 2 Solicitantes e 2 Atendentes; inclui "Ana" Solicitante e "Carlos" Atendente; nomes únicos e não vazios; perfis iguais a valores de `Perfil`; lista e usuários congelados (`Object.isFrozen`)
     - _Requirements: 15.1, 15.2, 15.3, 14.4_
 
-  - [ ]* 4.5 Escrever testes unitários de `criarSessao` em `src/session/sessao.test.js`
+  - [x]* 4.5 Escrever testes unitários de `criarSessao` em `src/session/sessao.test.js`
     - Armazenamento em memória definido no próprio arquivo de teste
     - Usuário inicial é o primeiro Solicitante quando não há valor guardado; falha simulada de leitura não interrompe a criação; falha simulada de escrita mantém o usuário em memória; `obterUsuarioAtual().nome` serve como solicitante e o objeto serve para assumir
     - Um teste para cada função exportada
     - _Requirements: 13.2, 13.5, 13.9, 13.12, 13.13, 14.4_
 
-  - [ ]* 4.6 Escrever teste parametrizado da Property 16 (persistência da escolha)
+  - [x]* 4.6 Escrever teste parametrizado da Property 16 (persistência da escolha)
     - **Property 16: Selecionar um usuário da lista persiste e sobrevive a uma nova instância da sessão sobre o mesmo armazenamento**
     - Cobrir todos os usuários de `LISTA_DE_USUARIOS`
     - **Validates: Requirements 13.3, 13.4**
 
-  - [ ]* 4.7 Escrever teste parametrizado da Property 17 (valor guardado inválido)
+  - [x]* 4.7 Escrever teste parametrizado da Property 17 (valor guardado inválido)
     - **Property 17: Valor de armazenamento inválido ou ausente sempre cai para o primeiro Solicitante da lista**
     - Gerar ao menos 100 textos que não são nome exato de usuário, incluindo vazio e variações de caixa
     - **Validates: Requirements 13.5, 13.6**
 
-  - [ ]* 4.8 Escrever teste parametrizado da Property 18 (notificação)
+  - [x]* 4.8 Escrever teste parametrizado da Property 18 (notificação)
     - **Property 18: Mudar de usuário notifica cada ouvinte registrado exatamente uma vez**
     - Variar a quantidade de ouvintes (0 ou mais) e cancelar alguns antes da mudança
     - **Validates: Requirements 13.7**
 
-  - [ ] 4.9 Rodar `npm run lint && npm test` e fazer o commit "feat: adiciona seletor de perfil"
+  - [x] 4.9 Rodar `npm run lint && npm test` e fazer o commit "feat: adiciona seletor de perfil"
     - Adicionar ao commit `usuarios-demo.js`, `sessao.js` e os testes das tarefas 4.4 a 4.8 que tiverem sido escritos
     - Mensagem: `feat: adiciona seletor de perfil`
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 15.1_
 
-  - [ ] 4.10 Adicionar `obterPerfilAtual` e `podeExecutar` a `src/session/sessao.js`
+  - [x] 4.10 Adicionar `obterPerfilAtual` e `podeExecutar` a `src/session/sessao.js`
     - `obterPerfilAtual()` devolve `obterUsuarioAtual().perfil`, sem guardar o perfil separadamente
     - `podeExecutar(acao)` devolve `permiteAcao(obterPerfilAtual(), acao)`, importada de `src/domain/permissoes.js`, sem nenhuma regra de permissão própria
     - A mensagem para o perfil Solicitante (Requirement 13.11) é texto de interface e fica para a spec de interface; a sessão só informa, por `podeExecutar`, que as ações não estão disponíveis
     - _Requirements: 13.3, 13.8_
 
-  - [ ]* 4.11 Escrever testes de `obterPerfilAtual` e `podeExecutar` em `src/session/sessao.test.js`
+  - [x]* 4.11 Escrever testes de `obterPerfilAtual` e `podeExecutar` em `src/session/sessao.test.js`
     - `obterPerfilAtual` devolve o perfil do usuário escolhido, para todos os usuários da lista
     - `podeExecutar` delega a `permiteAcao` (espiar a chamada com `vi.spyOn` ou `vi.mock` do Vitest) e devolve `false` para Solicitante e `true` para Atendente nas 3 ações
     - _Requirements: 13.3, 13.8, 14.4_
 
-  - [ ] 4.12 Rodar `npm run lint && npm test` e fazer o commit "feat: exibe ações conforme o perfil"
+  - [x] 4.12 Rodar `npm run lint && npm test` e fazer o commit "feat: exibe ações conforme o perfil"
     - Adicionar ao commit as mudanças de `sessao.js` e os testes da tarefa 4.11, se escritos
     - Mensagem: `feat: exibe ações conforme o perfil`
     - _Requirements: 13.3, 13.8_
