@@ -120,6 +120,16 @@ describe('aoMudarUsuario', () => {
     expect(ouvinte).toHaveBeenCalledTimes(1);
     expect(ouvinte).toHaveBeenCalledWith(atendente);
   });
+
+  it('não avisa o ouvinte quando o usuário escolhido já é o atual', () => {
+    const sessao = criarSessao(criarArmazenamentoEmMemoria());
+    const ouvinte = vi.fn();
+
+    sessao.aoMudarUsuario(ouvinte);
+    sessao.selecionarUsuario(primeiroSolicitante.nome);
+
+    expect(ouvinte).not.toHaveBeenCalled();
+  });
 });
 
 describe('persistência da escolha de usuário', () => {
