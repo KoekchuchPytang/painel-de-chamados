@@ -14,18 +14,18 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
 ## Tasks
 
 - [ ] 1. PR 4: modelo e validações do chamado (branch `feat/dominio-chamado`)
-  - [ ] 1.1 Criar a branch `feat/dominio-chamado` a partir da `main` atualizada
+  - [x] 1.1 Criar a branch `feat/dominio-chamado` a partir da `main` atualizada
     - Executar `git switch main`, `git pull` e `git switch -c feat/dominio-chamado`
     - Confirmar que a issue correspondente está em "Doing" no quadro (lembrete para a autora)
     - _Requirements: 14.5, 14.6_
 
-  - [ ] 1.2 Criar `src/domain/constantes.js` e o primeiro teste real do domínio
+  - [x] 1.2 Criar `src/domain/constantes.js` e o primeiro teste real do domínio
     - Exportar `Perfil`, `Status`, `ORDEM_STATUS`, `CATEGORIAS` (5 valores), `PRIORIDADES` (4 valores) e `Acao`, conforme o design
     - Criar `src/domain/constantes.test.js` verificando valores e ordem de `CATEGORIAS`, `PRIORIDADES` e `ORDEM_STATUS`, e que `Perfil`, `Status` e `Acao` têm os valores esperados
     - Este teste é obrigatório (não opcional): é o primeiro teste real que habilita a remoção de `exemplo.test.js` na tarefa 1.5
     - _Requirements: 4.1, 4.2, 5.1, 9.9, 14.4, 14.5, 14.6_
 
-  - [ ] 1.3 Criar `src/domain/modelo-chamado.js` com os tipos JSDoc e `criarChamado`
+  - [x] 1.3 Criar `src/domain/modelo-chamado.js` com os tipos JSDoc e `criarChamado`
     - Declarar com JSDoc `Comentario`, `Chamado`, `DadosNovoChamado`, `Erro` e `ResultadoCriacao`
     - Implementar `criarChamado(dados, dataAtual)` como função pura: valida `dataAtual` (instância de `Date` com `getTime()` válido) e, se inválida, devolve `{ sucesso: false, erros: [{ campo: 'dataAtual', mensagem }] }` em português
     - Montar o Chamado com `id: null`, `status: Status.ABERTO`, `responsavel: null`, `comentarios: []`, `dataCriacao` e `dataAtualizacao` iguais a `dataAtual`, título sem espaços nas pontas e solicitante vindo dos dados informados
@@ -33,20 +33,20 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Não mutar `dados` nem `dataAtual` e não ler o relógio do sistema
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 1.9, 1.10, 14.1, 14.2_
 
-  - [ ]* 1.4 Escrever testes unitários de `criarChamado` em `src/domain/modelo-chamado.test.js`
+  - [x]* 1.4 Escrever testes unitários de `criarChamado` em `src/domain/modelo-chamado.test.js`
     - Caso concreto e legível de criação bem-sucedida, que serve de documentação
     - `dataAtual` ausente ou inválida recusa a criação com mensagem em português
     - Título com espaços nas pontas é gravado sem eles
     - _Requirements: 1.1, 1.6, 1.8, 14.4_
 
-  - [ ] 1.5 Remover `src/domain/exemplo.test.js` e fazer o commit "feat: define modelo e criação de chamado"
+  - [x] 1.5 Remover `src/domain/exemplo.test.js` e fazer o commit "feat: define modelo e criação de chamado"
     - Rodar `npm test` e confirmar que o teste de `constantes.test.js` passa antes de apagar o arquivo de exemplo
     - Remover `src/domain/exemplo.test.js` e rodar `npm run lint && npm test` de novo
     - Adicionar ao commit apenas `constantes.js`, `constantes.test.js`, `modelo-chamado.js`, `modelo-chamado.test.js` (se existir) e a remoção do exemplo
     - Mensagem: `feat: define modelo e criação de chamado`
     - _Requirements: 14.7, 14.4_
 
-  - [ ] 1.6 Criar `src/domain/validacao-chamado.js`, ligar a validação a `criarChamado` e fazer o commit "feat: valida título e descrição"
+  - [x] 1.6 Criar `src/domain/validacao-chamado.js`, ligar a validação a `criarChamado` e fazer o commit "feat: valida título e descrição"
     - Implementar `validarTitulo` (obrigatório, tipo texto, mínimo de 5 caracteres após `trim`), `validarDescricao` (obrigatória, tipo texto, `trim` removendo espaços, tabs e quebras de linha), `validarCategoria`, `validarPrioridade` e `validarSolicitante`, cada um devolvendo `null` ou `{ campo, mensagem }` em português, sem lançar exceção nem mutar a entrada
     - Implementar `validarChamado(dados)` concatenando os erros dos cinco validadores, sem parar no primeiro (exatamente um erro por campo inválido)
     - Ligar `validarChamado` em `criarChamado`: com erros, devolver `{ sucesso: false, erros }` sem Chamado
@@ -54,38 +54,38 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Rodar `npm run lint && npm test` e fazer o commit com a mensagem `feat: valida título e descrição`
     - _Requirements: 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 14.1_
 
-  - [ ]* 1.7 Escrever testes unitários em `src/domain/validacao-chamado.test.js`
+  - [x]* 1.7 Escrever testes unitários em `src/domain/validacao-chamado.test.js`
     - Um teste para cada função exportada (`validarChamado` e os cinco validadores)
     - Bordas exatas: título com 4 e com 5 caracteres após `trim`; descrição só com tabs e quebras de linha; categoria e prioridade com caixa ou acento diferente; solicitante só com espaços
     - Vários campos inválidos ao mesmo tempo devolvem um erro por campo
     - _Requirements: 2.1, 2.2, 3.2, 4.5, 4.6, 4.7, 4.9, 14.4_
 
-  - [ ]* 1.8 Escrever teste parametrizado da Property 3 (título)
+  - [x]* 1.8 Escrever teste parametrizado da Property 3 (título)
     - **Property 3: Título válido nunca gera erro; título inválido sempre gera exatamente um erro de título**
     - Gerar ao menos 100 casos (textos de tamanhos variados, com espaços nas pontas, vazios, `undefined`, `null`, números, booleanos, objetos e listas)
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
 
-  - [ ]* 1.9 Escrever teste parametrizado da Property 4 (descrição)
+  - [x]* 1.9 Escrever teste parametrizado da Property 4 (descrição)
     - **Property 4: Descrição válida nunca gera erro; descrição inválida sempre gera exatamente um erro de descrição**
     - Gerar ao menos 100 casos, incluindo textos só com espaços, tabs e quebras de linha e tipos diferentes de texto
     - **Validates: Requirements 3.1, 3.2, 3.3**
 
-  - [ ]* 1.10 Escrever teste parametrizado da Property 5 (categoria, prioridade e solicitante)
+  - [x]* 1.10 Escrever teste parametrizado da Property 5 (categoria, prioridade e solicitante)
     - **Property 5: Categoria, prioridade e solicitante só são aceitos quando pertencem exatamente ao conjunto válido**
     - Cobrir exaustivamente os valores das listas fixas e gerar variações inválidas (caixa, acento, ausentes, outros tipos)
     - **Validates: Requirements 4.3, 4.4, 4.5, 4.6, 4.7, 4.8**
 
-  - [ ]* 1.11 Escrever teste parametrizado da Property 1 (criação válida)
+  - [x]* 1.11 Escrever teste parametrizado da Property 1 (criação válida)
     - **Property 1: Criação de chamado válido produz um Chamado completo e consistente**
     - Gerar ao menos 100 combinações de dados válidos e datas válidas em `src/domain/modelo-chamado.test.js`
     - **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.9**
 
-  - [ ]* 1.12 Escrever teste parametrizado da Property 2 (dados inválidos)
+  - [x]* 1.12 Escrever teste parametrizado da Property 2 (dados inválidos)
     - **Property 2: Dados inválidos nunca geram um Chamado, e geram exatamente um erro por campo inválido**
     - Gerar ao menos 100 combinações de subconjuntos de campos inválidos e confirmar a contagem de erros e a ausência de `chamado`
     - **Validates: Requirements 1.7, 4.9**
 
-  - [ ]* 1.13 Escrever teste parametrizado da Property 10, parte de `criarChamado`
+  - [x]* 1.13 Escrever teste parametrizado da Property 10, parte de `criarChamado`
     - **Property 10: Toda ação do domínio devolve um novo objeto e nunca modifica os parâmetros recebidos**
     - Comparar cópia profunda de `dados` e de `dataAtual` antes e depois de `criarChamado`, em casos de sucesso e de recusa (a parte de Regras_de_Status fica no bloco 2)
     - **Validates: Requirements 1.10**
