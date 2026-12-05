@@ -224,7 +224,7 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
   - [x] 2.21 Checkpoint: bloco do PR 5 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
+- [x] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
   - [x] 3.1 Criar a branch `feat/repositorio` a partir da `main` atualizada
     - Confirmar que o PR 5 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/repositorio`
     - _Requirements: 14.5, 14.6_
@@ -263,43 +263,43 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Gerar ao menos 100 Chamados válidos, com 0 ou mais comentários, e comparar profundamente o Chamado salvo e o lido, incluindo `Date` com o mesmo valor em milissegundos e a ordem dos comentários
     - **Validates: Requirements 12.2, 12.3, 12.4**
 
-  - [ ]* 3.7 Fazer o commit "test: cobre repositório"
+  - [x]* 3.7 Fazer o commit "test: cobre repositório"
     - Rodar `npm run lint && npm test`
     - Adicionar ao commit apenas os testes das tarefas 3.4 a 3.6
     - Mensagem: `test: cobre repositório`
     - _Requirements: 14.4_
 
-  - [ ] 3.8 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 3.8 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema com commit pequeno e convencional, sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/repositorio`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 3.9 Abrir o PR da branch `feat/repositorio` (sem fazer merge)
+  - [x] 3.9 Abrir o PR da branch `feat/repositorio` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N`
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 3.10 Lembrar a autora do próximo passo do fluxo
+  - [x] 3.10 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 6 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que o próximo bloco é o PR 7, branch `feat/sessao-perfil`, e a issue correspondente deve ir para "Doing"
     - _Requirements: 14.5_
 
-  - [ ] 3.11 Checkpoint: bloco do PR 6 concluído
+  - [x] 3.11 Checkpoint: bloco do PR 6 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. PR 7: sessão e perfil (branch `feat/sessao-perfil`)
+- [x] 4. PR 7: sessão e perfil (branch `feat/sessao-perfil`)
   - Observação de escopo: nesta spec o bloco cobre somente a lógica de sessão e a lista de usuários de demonstração em `src/session`, sem interface de tela. O seletor visual e a exibição de ações na UI (inclusive a mensagem do Requirement 13.11 e o destaque do Requirement 13.10) pertencem à spec de interface. Por isso os dois commits do plano são mapeados assim: `feat: adiciona seletor de perfil` entrega a lista de usuários e a lógica de escolha, persistência e notificação do usuário atual (os dados que o seletor da UI consome); `feat: exibe ações conforme o perfil` entrega o perfil atual e a consulta de ações permitidas (os dados que a UI consome para mostrar ou esconder ações).
 
-  - [ ] 4.1 Criar a branch `feat/sessao-perfil` a partir da `main` atualizada
+  - [x] 4.1 Criar a branch `feat/sessao-perfil` a partir da `main` atualizada
     - Confirmar que o PR 6 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/sessao-perfil`
     - _Requirements: 14.5, 14.6_
 
-  - [ ] 4.2 Criar `src/session/usuarios-demo.js` com `LISTA_DE_USUARIOS`
+  - [x] 4.2 Criar `src/session/usuarios-demo.js` com `LISTA_DE_USUARIOS`
     - Lista fixa e congelada (`Object.freeze` na lista e em cada usuário): Ana (Solicitante), Carlos (Atendente), Beatriz (Solicitante) e Diego (Atendente), usando as constantes de `Perfil` do domínio
     - Nomes não vazios e únicos; a interface não consegue alterar a lista
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 13.1_
 
-  - [ ] 4.3 Criar `src/session/sessao.js` com `criarSessao` (escolha, persistência e notificação do usuário atual)
+  - [x] 4.3 Criar `src/session/sessao.js` com `criarSessao` (escolha, persistência e notificação do usuário atual)
     - `criarSessao(armazenamento)` usa `globalThis.localStorage` somente quando nenhum for informado
     - Chave própria (por exemplo `'painel-de-chamados:usuario-atual'`) guardando só o nome do usuário atual, como texto puro
     - Na criação, ler o valor guardado; se ausente, vazio, diferente de qualquer nome da lista (sensível à caixa) ou se a leitura lançar erro, usar o primeiro Solicitante de `LISTA_DE_USUARIOS`
@@ -308,68 +308,68 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Não guardar dados de Chamados nem o perfil separadamente; todo acesso ao armazenamento fica em `src/session`; sem campo de nome livre, e o nome do solicitante e o usuário para assumir vêm de `obterUsuarioAtual()`
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 13.9, 13.12, 13.13_
 
-  - [ ]* 4.4 Escrever testes unitários em `src/session/usuarios-demo.test.js`
+  - [x]* 4.4 Escrever testes unitários em `src/session/usuarios-demo.test.js`
     - Ao menos 2 Solicitantes e 2 Atendentes; inclui "Ana" Solicitante e "Carlos" Atendente; nomes únicos e não vazios; perfis iguais a valores de `Perfil`; lista e usuários congelados (`Object.isFrozen`)
     - _Requirements: 15.1, 15.2, 15.3, 14.4_
 
-  - [ ]* 4.5 Escrever testes unitários de `criarSessao` em `src/session/sessao.test.js`
+  - [x]* 4.5 Escrever testes unitários de `criarSessao` em `src/session/sessao.test.js`
     - Armazenamento em memória definido no próprio arquivo de teste
     - Usuário inicial é o primeiro Solicitante quando não há valor guardado; falha simulada de leitura não interrompe a criação; falha simulada de escrita mantém o usuário em memória; `obterUsuarioAtual().nome` serve como solicitante e o objeto serve para assumir
     - Um teste para cada função exportada
     - _Requirements: 13.2, 13.5, 13.9, 13.12, 13.13, 14.4_
 
-  - [ ]* 4.6 Escrever teste parametrizado da Property 16 (persistência da escolha)
+  - [x]* 4.6 Escrever teste parametrizado da Property 16 (persistência da escolha)
     - **Property 16: Selecionar um usuário da lista persiste e sobrevive a uma nova instância da sessão sobre o mesmo armazenamento**
     - Cobrir todos os usuários de `LISTA_DE_USUARIOS`
     - **Validates: Requirements 13.3, 13.4**
 
-  - [ ]* 4.7 Escrever teste parametrizado da Property 17 (valor guardado inválido)
+  - [x]* 4.7 Escrever teste parametrizado da Property 17 (valor guardado inválido)
     - **Property 17: Valor de armazenamento inválido ou ausente sempre cai para o primeiro Solicitante da lista**
     - Gerar ao menos 100 textos que não são nome exato de usuário, incluindo vazio e variações de caixa
     - **Validates: Requirements 13.5, 13.6**
 
-  - [ ]* 4.8 Escrever teste parametrizado da Property 18 (notificação)
+  - [x]* 4.8 Escrever teste parametrizado da Property 18 (notificação)
     - **Property 18: Mudar de usuário notifica cada ouvinte registrado exatamente uma vez**
     - Variar a quantidade de ouvintes (0 ou mais) e cancelar alguns antes da mudança
     - **Validates: Requirements 13.7**
 
-  - [ ] 4.9 Rodar `npm run lint && npm test` e fazer o commit "feat: adiciona seletor de perfil"
+  - [x] 4.9 Rodar `npm run lint && npm test` e fazer o commit "feat: adiciona seletor de perfil"
     - Adicionar ao commit `usuarios-demo.js`, `sessao.js` e os testes das tarefas 4.4 a 4.8 que tiverem sido escritos
     - Mensagem: `feat: adiciona seletor de perfil`
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 15.1_
 
-  - [ ] 4.10 Adicionar `obterPerfilAtual` e `podeExecutar` a `src/session/sessao.js`
+  - [x] 4.10 Adicionar `obterPerfilAtual` e `podeExecutar` a `src/session/sessao.js`
     - `obterPerfilAtual()` devolve `obterUsuarioAtual().perfil`, sem guardar o perfil separadamente
     - `podeExecutar(acao)` devolve `permiteAcao(obterPerfilAtual(), acao)`, importada de `src/domain/permissoes.js`, sem nenhuma regra de permissão própria
     - A mensagem para o perfil Solicitante (Requirement 13.11) é texto de interface e fica para a spec de interface; a sessão só informa, por `podeExecutar`, que as ações não estão disponíveis
     - _Requirements: 13.3, 13.8_
 
-  - [ ]* 4.11 Escrever testes de `obterPerfilAtual` e `podeExecutar` em `src/session/sessao.test.js`
+  - [x]* 4.11 Escrever testes de `obterPerfilAtual` e `podeExecutar` em `src/session/sessao.test.js`
     - `obterPerfilAtual` devolve o perfil do usuário escolhido, para todos os usuários da lista
     - `podeExecutar` delega a `permiteAcao` (espiar a chamada com `vi.spyOn` ou `vi.mock` do Vitest) e devolve `false` para Solicitante e `true` para Atendente nas 3 ações
     - _Requirements: 13.3, 13.8, 14.4_
 
-  - [ ] 4.12 Rodar `npm run lint && npm test` e fazer o commit "feat: exibe ações conforme o perfil"
+  - [x] 4.12 Rodar `npm run lint && npm test` e fazer o commit "feat: exibe ações conforme o perfil"
     - Adicionar ao commit as mudanças de `sessao.js` e os testes da tarefa 4.11, se escritos
     - Mensagem: `feat: exibe ações conforme o perfil`
     - _Requirements: 13.3, 13.8_
 
-  - [ ] 4.13 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 4.13 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema com commit pequeno e convencional, sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/sessao-perfil`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 4.14 Abrir o PR da branch `feat/sessao-perfil` (sem fazer merge)
+  - [x] 4.14 Abrir o PR da branch `feat/sessao-perfil` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N`; registrar na descrição a observação de escopo (sem interface de tela nesta spec)
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 4.15 Lembrar a autora do próximo passo do fluxo
+  - [x] 4.15 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 7 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que a spec `dominio-e-dados` termina aqui e o próximo passo é a spec de interface (PRs 8 a 11), que usa `src/session` para o seletor e a exibição de ações
     - _Requirements: 14.5_
 
-  - [ ] 4.16 Checkpoint: bloco do PR 7 concluído
+  - [x] 4.16 Checkpoint: bloco do PR 7 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
