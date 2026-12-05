@@ -1,7 +1,8 @@
 // Regras de status do Chamado.
 // Funções puras: não acessam DOM, localStorage nem o relógio do sistema.
 
-import { ORDEM_STATUS, Status } from './constantes.js';
+import { Acao, ORDEM_STATUS, Perfil, Status } from './constantes.js';
+import { permiteAcao } from './permissoes.js';
 
 /** @typedef {import('./constantes.js').Perfil} Perfil */
 /** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
@@ -29,21 +30,47 @@ function ehDataValida(valor) {
 }
 
 /**
+ * Monta o motivo de recusa por falta de permissão.
+ * @param {unknown} perfil
+ * @param {string} descricaoAcao ação em português, ex.: "mudar o status"
+ * @returns {string}
+ */
+function motivoSemPermissao(perfil, descricaoAcao) {
+  if (perfil !== Perfil.SOLICITANTE && perfil !== Perfil.ATENDENTE) {
+    return `Perfil inválido ou ausente. Informe "${Perfil.SOLICITANTE}" ou "${Perfil.ATENDENTE}" para ${descricaoAcao}.`;
+  }
+  return `Somente o ${Perfil.ATENDENTE} pode ${descricaoAcao}. O perfil informado é "${perfil}".`;
+}
+
+/**
  * Muda o Status de um Chamado para o próximo da ORDEM_STATUS.
  * Ao resolver (Em andamento para Resolvido), exige ao menos um comentário.
  * Não cobre a reabertura de um Chamado Resolvido.
  * Não muta `chamado`; em sucesso devolve um novo objeto, em recusa devolve o motivo.
+ * A permissão do perfil é checada antes de qualquer regra de transição, de Fechado ou de comentário.
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  *
  * @param {Chamado} chamado
  * @param {import('./constantes.js').Status} statusDestino
- * @param {Perfil} perfil  // ainda não usado: a checagem de permissão entra na tarefa 2.5
+ * @param {Perfil} perfil  somente o Atendente pode mudar o status ou fechar
  * @param {Date} dataAtual data usada como última atualização
  * @returns {ResultadoTransicao}
  */
 export function mudarStatus(chamado, statusDestino, perfil, dataAtual) {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
+  }
+
+  const acao =
+    statusDestino === Status.FECHADO ? Acao.FECHAR : Acao.MUDAR_STATUS;
+  if (!permiteAcao(perfil, acao)) {
+    return {
+      sucesso: false,
+      motivo: motivoSemPermissao(
+        perfil,
+        acao === Acao.FECHAR ? 'fechar o chamado' : 'mudar o status do chamado',
+      ),
+    };
   }
 
   if (chamado.status === Status.FECHADO) {
@@ -95,7 +122,7 @@ export function mudarStatus(chamado, statusDestino, perfil, dataAtual) {
  * passa a ser o nome do usuário informado.
  * Não muta `chamado` nem `usuario`; em sucesso devolve um novo objeto, em recusa devolve o motivo.
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
- * A checagem de permissão (perfil) entra na tarefa 2.5.
+ * O perfil vem somente de `usuario.perfil` e é checado antes das demais regras.
  *
  * @param {Chamado} chamado
  * @param {Usuario} usuario quem assume o Chamado
@@ -107,12 +134,22 @@ export function assumirChamado(chamado, usuario, dataAtual) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }
 
-  if (
-    usuario === null ||
-    typeof usuario !== 'object' ||
-    typeof usuario.nome !== 'string' ||
-    usuario.nome.trim() === ''
-  ) {
+  if (usuario === null || typeof usuario !== 'object') {
+    return {
+      sucesso: false,
+      motivo:
+        'Para assumir o chamado, é necessário informar um usuário com nome válido.',
+    };
+  }
+
+  if (!permiteAcao(usuario.perfil, Acao.ASSUMIR)) {
+    return {
+      sucesso: false,
+      motivo: motivoSemPermissao(usuario.perfil, 'assumir o chamado'),
+    };
+  }
+
+  if (typeof usuario.nome !== 'string' || usuario.nome.trim() === '') {
     return {
       sucesso: false,
       motivo:
