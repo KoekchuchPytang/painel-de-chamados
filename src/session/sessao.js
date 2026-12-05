@@ -2,6 +2,7 @@
 // Todo acesso ao armazenamento do navegador para o usuário atual fica neste arquivo.
 
 import { Perfil } from '../domain/constantes.js';
+import { permiteAcao } from '../domain/permissoes.js';
 import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
 
 /** Chave própria da sessão. Guarda somente o nome do usuário atual, como texto puro. */
@@ -31,6 +32,8 @@ function buscarUsuarioPorNome(nome) {
  * @param {Pick<Storage, 'getItem' | 'setItem'>} [armazenamento] padrão: `globalThis.localStorage`
  * @returns {{
  *   obterUsuarioAtual: () => Usuario,
+ *   obterPerfilAtual: () => Perfil,
+ *   podeExecutar: (acao: import('../domain/constantes.js').Acao) => boolean,
  *   selecionarUsuario: (nome: string) => void,
  *   aoMudarUsuario: (ouvinte: (usuario: Usuario) => void) => () => void,
  * }}
@@ -96,5 +99,28 @@ export function criarSessao(armazenamento = globalThis.localStorage) {
     };
   }
 
-  return { obterUsuarioAtual, selecionarUsuario, aoMudarUsuario };
+  /**
+   * Perfil do usuário atual. Não é guardado à parte: sempre vem do usuário atual.
+   * @returns {Perfil}
+   */
+  function obterPerfilAtual() {
+    return obterUsuarioAtual().perfil;
+  }
+
+  /**
+   * Indica se o usuário atual pode executar a ação. A regra fica em `permiteAcao`.
+   * @param {import('../domain/constantes.js').Acao} acao
+   * @returns {boolean}
+   */
+  function podeExecutar(acao) {
+    return permiteAcao(obterPerfilAtual(), acao);
+  }
+
+  return {
+    obterUsuarioAtual,
+    obterPerfilAtual,
+    podeExecutar,
+    selecionarUsuario,
+    aoMudarUsuario,
+  };
 }

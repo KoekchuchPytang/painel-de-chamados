@@ -1,8 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
-import { Status } from '../domain/constantes.js';
+import { Acao, Perfil, Status } from '../domain/constantes.js';
+import { permiteAcao } from '../domain/permissoes.js';
 import { assumirChamado } from '../domain/regras-status.js';
 import { criarSessao } from './sessao.js';
 import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
+
+// Espiona permiteAcao mantendo o comportamento real (vi.spyOn não funciona em namespace ESM).
+vi.mock('../domain/permissoes.js', async (importarOriginal) => {
+  const original = await importarOriginal();
+  return { ...original, permiteAcao: vi.fn(original.permiteAcao) };
+});
 
 const CHAVE = 'painel-de-chamados:usuario-atual';
 
@@ -60,9 +67,16 @@ describe('criarSessao', () => {
     const sessao = criarSessao(criarArmazenamentoEmMemoria());
     sessao.selecionarUsuario(atendente.nome);
     const usuario = sessao.obterUsuarioAtual();
-    const chamado = { solicitante: sessao.obterUsuarioAtual().nome, status: Status.ABERTO };
+    const chamado = {
+      solicitante: sessao.obterUsuarioAtual().nome,
+      status: Status.ABERTO,
+    };
 
-    const resultado = assumirChamado(chamado, usuario, new Date('2025-01-10T10:00:00Z'));
+    const resultado = assumirChamado(
+      chamado,
+      usuario,
+      new Date('2025-01-10T10:00:00Z'),
+    );
 
     expect(chamado.solicitante).toBe(atendente.nome);
     expect(resultado.sucesso).toBe(true);
@@ -73,7 +87,9 @@ describe('criarSessao', () => {
 
 describe('obterUsuarioAtual', () => {
   it('devolve o usuário guardado no armazenamento', () => {
-    const sessao = criarSessao(criarArmazenamentoEmMemoria({ [CHAVE]: atendente.nome }));
+    const sessao = criarSessao(
+      criarArmazenamentoEmMemoria({ [CHAVE]: atendente.nome }),
+    );
 
     expect(sessao.obterUsuarioAtual()).toBe(atendente);
   });
@@ -113,8 +129,12 @@ describe('persistência da escolha de usuário', () => {
     'persiste a escolha de %s e a restaura em uma nova sessão',
     (_nome, usuario) => {
       // Começa com outro usuário guardado, para que a seleção seja sempre uma mudança.
-      const outro = LISTA_DE_USUARIOS.find((candidato) => candidato !== usuario);
-      const armazenamento = criarArmazenamentoEmMemoria({ [CHAVE]: outro.nome });
+      const outro = LISTA_DE_USUARIOS.find(
+        (candidato) => candidato !== usuario,
+      );
+      const armazenamento = criarArmazenamentoEmMemoria({
+        [CHAVE]: outro.nome,
+      });
       const sessao = criarSessao(armazenamento);
 
       sessao.selecionarUsuario(usuario.nome);
@@ -135,7 +155,17 @@ describe('valor guardado inválido', () => {
 
   /** Gera textos que não são o nome exato de nenhum usuário da lista. */
   function gerarTextosInvalidos() {
-    const textos = ['', ' ', '\t', '\n', 'null', 'undefined', 'usuário', 'Solicitante', 'Atendente'];
+    const textos = [
+      '',
+      ' ',
+      '\t',
+      '\n',
+      'null',
+      'undefined',
+      'usuário',
+      'Solicitante',
+      'Atendente',
+    ];
     for (const nome of nomes) {
       textos.push(
         nome.toLowerCase(),
@@ -171,7 +201,9 @@ describe('valor guardado inválido', () => {
   it.each(textosInvalidos.map((texto) => [JSON.stringify(texto), texto]))(
     'usa o primeiro Solicitante quando o valor guardado é %s',
     (_descricao, texto) => {
-      const sessao = criarSessao(criarArmazenamentoEmMemoria({ [CHAVE]: texto }));
+      const sessao = criarSessao(
+        criarArmazenamentoEmMemoria({ [CHAVE]: texto }),
+      );
 
       expect(sessao.obterUsuarioAtual()).toBe(primeiroSolicitante);
     },
@@ -194,7 +226,9 @@ describe('notificação de mudança de usuário', () => {
     (total, cancelados) => {
       const sessao = criarSessao(criarArmazenamentoEmMemoria());
       const ouvintes = Array.from({ length: total }, () => vi.fn());
-      const cancelamentos = ouvintes.map((ouvinte) => sessao.aoMudarUsuario(ouvinte));
+      const cancelamentos = ouvintes.map((ouvinte) =>
+        sessao.aoMudarUsuario(ouvinte),
+      );
 
       // Cancela os primeiros `cancelados` ouvintes antes da mudança.
       cancelamentos.slice(0, cancelados).forEach((cancelar) => cancelar());
@@ -209,6 +243,65 @@ describe('notificação de mudança de usuário', () => {
           expect(ouvinte).toHaveBeenCalledWith(atendente);
         }
       });
+    },
+  );
+});
+
+describe('obterPerfilAtual', () => {
+  it.each(LISTA_DE_USUARIOS.map((usuario) => [usuario.nome, usuario]))(
+    'devolve o perfil de %s depois de escolhê-lo',
+    (_nome, usuario) => {
+      const outro = LISTA_DE_USUARIOS.find(
+        (candidato) => candidato !== usuario,
+      );
+      const sessao = criarSessao(
+        criarArmazenamentoEmMemoria({ [CHAVE]: outro.nome }),
+      );
+
+      sessao.selecionarUsuario(usuario.nome);
+
+      expect(sessao.obterPerfilAtual()).toBe(usuario.perfil);
+    },
+  );
+});
+
+describe('podeExecutar', () => {
+  const acoes = Object.values(Acao);
+
+  it.each(
+    LISTA_DE_USUARIOS.flatMap((usuario) =>
+      acoes.map((acao) => [usuario.nome, acao, usuario]),
+    ),
+  )('delega a permiteAcao para %s na ação %s', (_nome, acao, usuario) => {
+    const outro = LISTA_DE_USUARIOS.find((candidato) => candidato !== usuario);
+    const sessao = criarSessao(
+      criarArmazenamentoEmMemoria({ [CHAVE]: outro.nome }),
+    );
+    sessao.selecionarUsuario(usuario.nome);
+    permiteAcao.mockClear();
+
+    const resultado = sessao.podeExecutar(acao);
+
+    expect(permiteAcao).toHaveBeenCalledTimes(1);
+    expect(permiteAcao).toHaveBeenCalledWith(usuario.perfil, acao);
+    expect(resultado).toBe(permiteAcao.mock.results[0].value);
+  });
+
+  it.each(acoes)(
+    'devolve false para Solicitante e true para Atendente na ação %s',
+    (acao) => {
+      const solicitante = LISTA_DE_USUARIOS.find(
+        (u) => u.perfil === Perfil.SOLICITANTE,
+      );
+      const sessao = criarSessao(
+        criarArmazenamentoEmMemoria({ [CHAVE]: solicitante.nome }),
+      );
+
+      expect(sessao.podeExecutar(acao)).toBe(false);
+
+      sessao.selecionarUsuario(atendente.nome);
+
+      expect(sessao.podeExecutar(acao)).toBe(true);
     },
   );
 });
