@@ -224,7 +224,7 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
   - [x] 2.21 Checkpoint: bloco do PR 5 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
+- [x] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
   - [x] 3.1 Criar a branch `feat/repositorio` a partir da `main` atualizada
     - Confirmar que o PR 5 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/repositorio`
     - _Requirements: 14.5, 14.6_
@@ -263,34 +263,34 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Gerar ao menos 100 Chamados válidos, com 0 ou mais comentários, e comparar profundamente o Chamado salvo e o lido, incluindo `Date` com o mesmo valor em milissegundos e a ordem dos comentários
     - **Validates: Requirements 12.2, 12.3, 12.4**
 
-  - [ ]* 3.7 Fazer o commit "test: cobre repositório"
+  - [x]* 3.7 Fazer o commit "test: cobre repositório"
     - Rodar `npm run lint && npm test`
     - Adicionar ao commit apenas os testes das tarefas 3.4 a 3.6
     - Mensagem: `test: cobre repositório`
     - _Requirements: 14.4_
 
-  - [ ] 3.8 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 3.8 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema com commit pequeno e convencional, sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/repositorio`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 3.9 Abrir o PR da branch `feat/repositorio` (sem fazer merge)
+  - [x] 3.9 Abrir o PR da branch `feat/repositorio` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N`
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 3.10 Lembrar a autora do próximo passo do fluxo
+  - [x] 3.10 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 6 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que o próximo bloco é o PR 7, branch `feat/sessao-perfil`, e a issue correspondente deve ir para "Doing"
     - _Requirements: 14.5_
 
-  - [ ] 3.11 Checkpoint: bloco do PR 6 concluído
+  - [x] 3.11 Checkpoint: bloco do PR 6 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. PR 7: sessão e perfil (branch `feat/sessao-perfil`)
+- [x] 4. PR 7: sessão e perfil (branch `feat/sessao-perfil`)
   - Observação de escopo: nesta spec o bloco cobre somente a lógica de sessão e a lista de usuários de demonstração em `src/session`, sem interface de tela. O seletor visual e a exibição de ações na UI (inclusive a mensagem do Requirement 13.11 e o destaque do Requirement 13.10) pertencem à spec de interface. Por isso os dois commits do plano são mapeados assim: `feat: adiciona seletor de perfil` entrega a lista de usuários e a lógica de escolha, persistência e notificação do usuário atual (os dados que o seletor da UI consome); `feat: exibe ações conforme o perfil` entrega o perfil atual e a consulta de ações permitidas (os dados que a UI consome para mostrar ou esconder ações).
 
-  - [ ] 4.1 Criar a branch `feat/sessao-perfil` a partir da `main` atualizada
+  - [x] 4.1 Criar a branch `feat/sessao-perfil` a partir da `main` atualizada
     - Confirmar que o PR 6 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/sessao-perfil`
     - _Requirements: 14.5, 14.6_
 
@@ -354,22 +354,22 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Mensagem: `feat: exibe ações conforme o perfil`
     - _Requirements: 13.3, 13.8_
 
-  - [ ] 4.13 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 4.13 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema com commit pequeno e convencional, sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/sessao-perfil`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 4.14 Abrir o PR da branch `feat/sessao-perfil` (sem fazer merge)
+  - [x] 4.14 Abrir o PR da branch `feat/sessao-perfil` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N`; registrar na descrição a observação de escopo (sem interface de tela nesta spec)
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 4.15 Lembrar a autora do próximo passo do fluxo
+  - [x] 4.15 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 7 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que a spec `dominio-e-dados` termina aqui e o próximo passo é a spec de interface (PRs 8 a 11), que usa `src/session` para o seletor e a exibição de ações
     - _Requirements: 14.5_
 
-  - [ ] 4.16 Checkpoint: bloco do PR 7 concluído
+  - [x] 4.16 Checkpoint: bloco do PR 7 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
