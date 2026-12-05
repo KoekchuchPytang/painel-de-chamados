@@ -2,6 +2,7 @@
 // Função pura: não acessa DOM, localStorage nem o relógio do sistema.
 
 import { Status } from './constantes.js';
+import { validarChamado } from './validacao-chamado.js';
 
 /** @typedef {import('./constantes.js').Categoria} Categoria */
 /** @typedef {import('./constantes.js').Prioridade} Prioridade */
@@ -62,13 +63,18 @@ function ehDataValida(valor) {
 /**
  * Cria um novo Chamado a partir dos dados informados.
  * Não muta `dados` nem `dataAtual` e não lê o relógio do sistema.
- * (A validação dos campos será ligada aqui na tarefa 1.6.)
+ * Valida os campos com `validarChamado`; com erros, devolve `{ sucesso: false, erros }`.
  *
  * @param {DadosNovoChamado} dados
  * @param {Date} dataAtual data usada como criação e última atualização
  * @returns {ResultadoCriacao}
  */
 export function criarChamado(dados, dataAtual) {
+  const errosDeValidacao = validarChamado(dados);
+  if (errosDeValidacao.length > 0) {
+    return { sucesso: false, erros: errosDeValidacao };
+  }
+
   if (!ehDataValida(dataAtual)) {
     return {
       sucesso: false,
