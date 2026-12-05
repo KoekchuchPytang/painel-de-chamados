@@ -132,7 +132,7 @@ export function assumirChamado(chamado, usuario, dataAtual) {
     chamado: {
       ...chamado,
       status: Status.EM_ANDAMENTO,
-      responsavel: usuario.nome,
+      responsavel: usuario.nome.trim(),
       // Cópia, para o Chamado não compartilhar a mesma instância de Date recebida.
       dataAtualizacao: new Date(dataAtual.getTime()),
     },
