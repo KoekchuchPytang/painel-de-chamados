@@ -476,7 +476,7 @@ Para toda chamada a `criarChamado`, `mudarStatus`, `reabrirChamado` ou `assumirC
 
 ### Property 11: Assumir só é aceito para um Chamado Aberto, por um Atendente com Usuario válido, e define o responsável
 
-Para todo `chamado`, todo `usuario: Usuario` e toda `dataAtual` válida: `assumirChamado(chamado, usuario, dataAtual)` tem sucesso se e somente se `usuario.perfil === Perfil.ATENDENTE`, `usuario.nome` é texto não vazio após trim, e `chamado.status === Status.ABERTO`; quando tem sucesso, o `chamado` devolvido tem `status === Status.EM_ANDAMENTO`, `responsavel === usuario.nome`, `dataAtualizacao === dataAtual`, e os demais campos (incluindo `dataCriacao` e `comentarios`) iguais aos do `chamado` recebido.
+Para todo `chamado`, todo `usuario: Usuario` e toda `dataAtual` válida: `assumirChamado(chamado, usuario, dataAtual)` tem sucesso se e somente se `usuario.perfil === Perfil.ATENDENTE`, `usuario.nome` é texto não vazio após trim, e `chamado.status === Status.ABERTO`; quando tem sucesso, o `chamado` devolvido tem `status === Status.EM_ANDAMENTO`, `responsavel === usuario.nome.trim()`, `dataAtualizacao === dataAtual`, e os demais campos (incluindo `dataCriacao` e `comentarios`) iguais aos do `chamado` recebido.
 
 **Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 9.1**
 
