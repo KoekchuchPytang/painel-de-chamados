@@ -13,7 +13,7 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
 
 ## Tasks
 
-- [ ] 1. PR 4: modelo e validações do chamado (branch `feat/dominio-chamado`)
+- [x] 1. PR 4: modelo e validações do chamado (branch `feat/dominio-chamado`)
   - [x] 1.1 Criar a branch `feat/dominio-chamado` a partir da `main` atualizada
     - Executar `git switch main`, `git pull` e `git switch -c feat/dominio-chamado`
     - Confirmar que a issue correspondente está em "Doing" no quadro (lembrete para a autora)
@@ -90,28 +90,28 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Comparar cópia profunda de `dados` e de `dataAtual` antes e depois de `criarChamado`, em casos de sucesso e de recusa (a parte de Regras_de_Status fica no bloco 2)
     - **Validates: Requirements 1.10**
 
-  - [ ]* 1.14 Fazer o commit "test: cobre validações de chamado"
+  - [x]* 1.14 Fazer o commit "test: cobre validações de chamado"
     - Rodar `npm run lint && npm test`
     - Adicionar ao commit os testes das tarefas 1.7 a 1.13 e, se a tarefa 1.4 foi escrita depois do commit anterior, os ajustes dela
     - Mensagem: `test: cobre validações de chamado`
     - _Requirements: 14.4_
 
-  - [ ] 1.15 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 1.15 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema de lint ou teste com commit pequeno e convencional (`fix:` ou `test:`), sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/dominio-chamado`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 1.16 Abrir o PR da branch `feat/dominio-chamado` (sem fazer merge)
+  - [x] 1.16 Abrir o PR da branch `feat/dominio-chamado` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N` da issue correspondente
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 1.17 Lembrar a autora do próximo passo do fluxo
+  - [x] 1.17 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 4 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado, incluindo a decisão de usar testes parametrizados do Vitest em vez de uma biblioteca de propriedades
     - Informar que o próximo bloco é o PR 5, branch `feat/regras-status`, e a issue correspondente deve ir para "Doing"
     - _Requirements: 14.5_
 
-  - [ ] 1.18 Checkpoint: bloco do PR 4 concluído
+  - [x] 1.18 Checkpoint: bloco do PR 4 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 2. PR 5: regras de status e permissões (branch `feat/regras-status`)
@@ -119,7 +119,7 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Confirmar que o PR 4 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/regras-status`
     - _Requirements: 14.5, 14.6_
 
-  - [ ] 2.2 Implementar `mudarStatus` em `src/domain/regras-status.js`
+  - [x] 2.2 Implementar `mudarStatus` em `src/domain/regras-status.js`
     - Declarar com JSDoc `ResultadoTransicao` e `Usuario`
     - Função pura `mudarStatus(chamado, statusDestino, perfil, dataAtual)`: lançar `Error` em português se `dataAtual` for ausente ou inválida; recusar `Fechado` com motivo que cita o estado Fechado; aceitar somente o próximo status de `ORDEM_STATUS`; ao ir de Em andamento para Resolvido, exigir ao menos 1 comentário, tratando lista ausente, nula ou não lista como vazia
     - Em sucesso, devolver novo objeto com o status novo e `dataAtualizacao` igual a `dataAtual`, mantendo os demais campos; em recusa, devolver `{ sucesso: false, motivo }` sem tocar no Chamado
@@ -127,75 +127,75 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - A checagem de permissão ainda não existe aqui: ela entra na tarefa 2.5
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 7.1, 9.9, 10.1, 10.2, 10.3, 10.4, 14.1, 14.2, 14.3_
 
-  - [ ] 2.3 Implementar `assumirChamado` e fazer o commit "feat: implementa transições de status"
+  - [x] 2.3 Implementar `assumirChamado` e fazer o commit "feat: implementa transições de status"
     - Função pura `assumirChamado(chamado, usuario, dataAtual)`: lançar `Error` em português para `dataAtual` inválida; recusar `usuario` ausente, que não é objeto ou com nome ausente, que não é texto ou vazio após `trim`; recusar Chamado que não esteja Aberto (Em andamento, Resolvido e Fechado), com motivo em português
     - Em sucesso, devolver novo objeto com `status: Status.EM_ANDAMENTO`, `responsavel` igual ao nome do usuário, `dataAtualizacao` igual a `dataAtual` e demais campos intactos
     - Rodar `npm run lint && npm test` e fazer o commit `feat: implementa transições de status`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 7.1, 14.1, 14.3_
 
-  - [ ] 2.4 Criar `src/domain/permissoes.js` com `permiteAcao`
+  - [x] 2.4 Criar `src/domain/permissoes.js` com `permiteAcao`
     - `permiteAcao(perfil, acao)` devolve `true` somente quando `perfil === Perfil.ATENDENTE` e `acao` é uma das três ações de `Acao`; para perfil ou ação ausentes, inválidos ou de caixa diferente, devolve `false` sem lançar erro
     - _Requirements: 9.4, 9.6, 9.7, 9.9_
 
-  - [ ] 2.5 Aplicar a permissão em `mudarStatus` e `assumirChamado` e fazer o commit "feat: restringe mudanças ao atendente"
+  - [x] 2.5 Aplicar a permissão em `mudarStatus` e `assumirChamado` e fazer o commit "feat: restringe mudanças ao atendente"
     - `mudarStatus` passa a receber e checar o perfil (`Acao.MUDAR_STATUS`; fechar usa `Acao.FECHAR` quando o destino é Fechado) antes de qualquer outra checagem; `assumirChamado` checa `usuario.perfil` com `Acao.ASSUMIR`, obtendo o perfil somente do usuário
     - Perfil ausente, vazio ou diferente de "Solicitante" e "Atendente" (sensível à caixa) é recusado com motivo em português
     - Garantir a precedência: o motivo de permissão vem antes dos motivos de transição, de Chamado Fechado e de comentário
     - Rodar `npm run lint && npm test` e fazer o commit `feat: restringe mudanças ao atendente`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.8, 8.8_
 
-  - [ ] 2.6 Implementar `reabrirChamado` e fazer o commit "feat: permite reabrir chamado resolvido"
+  - [x] 2.6 Implementar `reabrirChamado` e fazer o commit "feat: permite reabrir chamado resolvido"
     - Função pura `reabrirChamado(chamado, perfil, dataAtual)` com a ordem: `dataAtual` válida (senão lança erro), permissão do perfil, Chamado Fechado (motivo "nunca é reaberto"), status Resolvido
     - Em sucesso, devolver novo objeto com `status: Status.EM_ANDAMENTO`, `dataAtualizacao` igual a `dataAtual` e `responsavel`, `comentarios` e `dataCriacao` preservados; não consultar comentários
     - Rodar `npm run lint && npm test` e fazer o commit `feat: permite reabrir chamado resolvido`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.2, 9.5, 10.4_
 
-  - [ ]* 2.7 Escrever testes unitários de `permiteAcao` em `src/domain/permissoes.test.js`
+  - [x] 2.7 Escrever testes unitários de `permiteAcao` em `src/domain/permissoes.test.js`
     - Tabela exaustiva com `it.each`: 2 perfis × 3 ações, mais entradas inválidas (perfil ausente, vazio, variação de caixa, ação desconhecida)
     - _Requirements: 9.4, 9.6, 9.7, 14.4_
 
-  - [ ]* 2.8 Escrever teste parametrizado da Property 12 (permissões)
+  - [x] 2.8 Escrever teste parametrizado da Property 12 (permissões)
     - **Property 12: Somente o Atendente tem permissão para qualquer uma das três ações**
     - Cobrir todas as combinações de perfil e ação, incluindo valores inválidos
     - **Validates: Requirements 9.4, 9.6, 9.7, 9.9**
 
-  - [ ]* 2.9 Escrever testes unitários em `src/domain/regras-status.test.js`
+  - [x]* 2.9 Escrever testes unitários em `src/domain/regras-status.test.js`
     - Um teste para cada função exportada (`mudarStatus`, `assumirChamado`, `reabrirChamado`)
     - `dataAtual` ausente ou inválida lança erro em português
     - Um caso concreto de cada transição válida: Aberto para Em andamento (assumir), Em andamento para Resolvido com comentário, Resolvido para Fechado e Resolvido para Em andamento (reabrir)
     - _Requirements: 5.2, 5.3, 6.1, 8.1, 14.3, 14.4_
 
-  - [ ]* 2.10 Escrever teste parametrizado da Property 6 (resolver exige comentário)
+  - [x]* 2.10 Escrever teste parametrizado da Property 6 (resolver exige comentário)
     - **Property 6: Resolver um chamado exige ao menos um comentário, e só isso decide essa regra**
     - Incluir comentários ausentes, nulos e não lista, tratados como vazios
     - **Validates: Requirements 5.2, 5.5, 10.1, 10.2, 10.3**
 
-  - [ ]* 2.11 Escrever teste parametrizado da Property 7 (ordem das transições)
+  - [x]* 2.11 Escrever teste parametrizado da Property 7 (ordem das transições)
     - **Property 7: Transição de status só é aceita quando o destino é o próximo da ordem, ou é a reabertura de um Resolvido**
     - Cobrir exaustivamente os pares dos 4 status e adicionar destinos fora de `Status`
     - **Validates: Requirements 5.1, 5.3, 5.4**
 
-  - [ ]* 2.12 Escrever teste parametrizado da Property 8 (Fechado é definitivo)
+  - [x]* 2.12 Escrever teste parametrizado da Property 8 (Fechado é definitivo)
     - **Property 8: Chamado Fechado nunca muda de status nem é reaberto, para nenhum perfil**
     - Cobrir todos os destinos e os dois perfis, para `mudarStatus` e `reabrirChamado`
     - **Validates: Requirements 7.1, 7.2**
 
-  - [ ]* 2.13 Escrever teste parametrizado da Property 9 (reabertura)
+  - [x]* 2.13 Escrever teste parametrizado da Property 9 (reabertura)
     - **Property 9: Reabrir só é aceito para um Chamado Resolvido e por um Atendente; o resultado preserva responsável, comentários e data de criação**
     - Cobrir todos os status e perfis
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 9.1**
 
-  - [ ]* 2.14 Escrever teste parametrizado da Property 10 (imutabilidade), parte de Regras_de_Status
+  - [x]* 2.14 Escrever teste parametrizado da Property 10 (imutabilidade), parte de Regras_de_Status
     - **Property 10: Toda ação do domínio devolve um novo objeto e nunca modifica os parâmetros recebidos**
     - Comparar cópia profunda de `chamado` e `usuario` antes e depois de `mudarStatus`, `reabrirChamado` e `assumirChamado`, em sucesso e em recusa, e conferir que o objeto devolvido em sucesso é diferente do recebido
     - **Validates: Requirements 5.6, 5.7, 5.8, 6.1, 8.3, 8.6, 8.7**
 
-  - [ ]* 2.15 Escrever teste parametrizado da Property 11 (assumir)
+  - [x]* 2.15 Escrever teste parametrizado da Property 11 (assumir)
     - **Property 11: Assumir só é aceito para um Chamado Aberto, por um Atendente com Usuario válido, e define o responsável**
     - Gerar usuários com nomes válidos e inválidos, perfis variados e todos os status
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 9.1**
 
-  - [ ]* 2.16 Escrever teste parametrizado da Property 13 (precedência da permissão)
+  - [x]* 2.16 Escrever teste parametrizado da Property 13 (precedência da permissão)
     - **Property 13: A checagem de permissão sempre precede as checagens de transição e de comentário**
     - Usar Chamados que também violariam transição, comentário ou estado Fechado e conferir que o motivo devolvido é o de permissão
     - **Validates: Requirements 9.2, 9.3, 9.8**
