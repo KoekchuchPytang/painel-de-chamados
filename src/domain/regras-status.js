@@ -175,3 +175,53 @@ export function assumirChamado(chamado, usuario, dataAtual) {
     },
   };
 }
+
+/**
+ * Reabre um Chamado Resolvido: o Status volta para Em andamento.
+ * O responsável, os comentários e a data de criação são preservados.
+ * Não consulta os comentários. Um Chamado Fechado nunca é reaberto.
+ * Não muta `chamado`; em sucesso devolve um novo objeto, em recusa devolve o motivo.
+ * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
+ * A permissão do perfil é checada antes das regras de Fechado e de status.
+ *
+ * @param {Chamado} chamado
+ * @param {Perfil} perfil  somente o Atendente pode reabrir
+ * @param {Date} dataAtual data usada como última atualização
+ * @returns {ResultadoTransicao}
+ */
+export function reabrirChamado(chamado, perfil, dataAtual) {
+  if (!ehDataValida(dataAtual)) {
+    throw new Error('A data atual é obrigatória e deve ser uma data válida.');
+  }
+
+  if (!permiteAcao(perfil, Acao.MUDAR_STATUS)) {
+    return {
+      sucesso: false,
+      motivo: motivoSemPermissao(perfil, 'reabrir o chamado'),
+    };
+  }
+
+  if (chamado.status === Status.FECHADO) {
+    return {
+      sucesso: false,
+      motivo: 'Um chamado Fechado nunca é reaberto.',
+    };
+  }
+
+  if (chamado.status !== Status.RESOLVIDO) {
+    return {
+      sucesso: false,
+      motivo: `Somente um chamado Resolvido pode ser reaberto. O chamado está "${chamado.status}".`,
+    };
+  }
+
+  return {
+    sucesso: true,
+    chamado: {
+      ...chamado,
+      status: Status.EM_ANDAMENTO,
+      // Cópia, para o Chamado não compartilhar a mesma instância de Date recebida.
+      dataAtualizacao: new Date(dataAtual.getTime()),
+    },
+  };
+}
