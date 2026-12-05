@@ -78,7 +78,12 @@ export function criarChamado(dados, dataAtual) {
   if (!ehDataValida(dataAtual)) {
     return {
       sucesso: false,
-      erros: [{ campo: 'dataAtual', mensagem: 'A data atual é obrigatória e deve ser uma data válida.' }],
+      erros: [
+        {
+          campo: 'dataAtual',
+          mensagem: 'A data atual é obrigatória e deve ser uma data válida.',
+        },
+      ],
     };
   }
 
@@ -90,7 +95,7 @@ export function criarChamado(dados, dataAtual) {
     categoria: dados.categoria,
     prioridade: dados.prioridade,
     status: Status.ABERTO,
-    solicitante: dados.solicitante,
+    solicitante: dados.solicitante.trim(),
     responsavel: null,
     // Cópias, para o Chamado não compartilhar a mesma instância de Date recebida.
     dataCriacao: new Date(dataAtual.getTime()),
