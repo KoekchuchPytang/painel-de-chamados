@@ -225,18 +225,18 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
-  - [ ] 3.1 Criar a branch `feat/repositorio` a partir da `main` atualizada
+  - [x] 3.1 Criar a branch `feat/repositorio` a partir da `main` atualizada
     - Confirmar que o PR 5 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/repositorio`
     - _Requirements: 14.5, 14.6_
 
-  - [ ] 3.2 Criar `src/services/repositorio-chamados.js` com o contrato em JSDoc e fazer o commit "feat: documenta contrato do repositório"
+  - [x] 3.2 Criar `src/services/repositorio-chamados.js` com o contrato em JSDoc e fazer o commit "feat: documenta contrato do repositório"
     - Documentar os tipos `Chamado` e `Comentario` (por `import(...)` do domínio ou `@typedef`) e o tipo `RepositorioChamados` com exatamente 4 operações: `listarTodos`, `buscarPorId`, `salvar` e `atualizar`
     - Para cada operação, documentar nome, tipos dos parâmetros, tipo do retorno e erros lançados: `buscarPorId` devolve `null` se não existir; `listarTodos` devolve lista vazia sem Chamados; `atualizar` lança "Chamado não encontrado" para id inexistente; todas lançam erro de falha de armazenamento
     - O arquivo contém apenas documentação e nenhuma lógica de acesso ao localStorage
     - Rodar `npm run lint && npm test` e fazer o commit `feat: documenta contrato do repositório`
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 14.5, 14.6_
 
-  - [ ] 3.3 Criar `src/services/repositorio-chamados-local-storage.js` e fazer o commit "feat: implementa repositório em localStorage"
+  - [x] 3.3 Criar `src/services/repositorio-chamados-local-storage.js` e fazer o commit "feat: implementa repositório em localStorage"
     - `criarRepositorioChamadosLocalStorage(armazenamento)` recebe o armazenamento por parâmetro e usa `globalThis.localStorage` somente quando nenhum for informado
     - Guardar a coleção completa em JSON sob uma única chave (por exemplo `'painel-de-chamados:chamados'`), serializando datas com `toISOString()` e revivendo `dataCriacao`, `dataAtualizacao` e `comentarios[].data` como `Date`
     - `listarTodos`: chave ausente devolve `[]` sem criar a chave; JSON inválido lança erro em português de dados corrompidos sem alterar o conteúdo gravado
@@ -247,18 +247,18 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Rodar `npm run lint && npm test` e fazer o commit `feat: implementa repositório em localStorage`
     - _Requirements: 11.5, 11.6, 11.7, 11.8, 12.1, 12.2, 12.3, 12.5, 12.6, 12.7, 12.8, 12.9, 12.10, 14.5, 14.6_
 
-  - [ ]* 3.4 Escrever testes unitários em `src/services/repositorio-chamados-local-storage.test.js`
+  - [x]* 3.4 Escrever testes unitários em `src/services/repositorio-chamados-local-storage.test.js`
     - Criar no próprio arquivo um armazenamento em memória com `getItem`, `setItem` e `removeItem`, sem dependência de mock
     - Chave ausente devolve lista vazia e não cria a chave; conteúdo não JSON lança erro de corrupção e o conteúdo fica byte a byte igual; atualizar id inexistente lança erro e preserva a coleção; `setItem` que lança preserva o conteúdo anterior; `buscarPorId` devolve `null` para id inexistente
     - Um teste para cada função exportada
     - _Requirements: 11.3, 11.7, 11.8, 12.1, 12.5, 12.6, 12.7, 12.9, 12.10, 14.4_
 
-  - [ ]* 3.5 Escrever teste parametrizado da Property 14 (ids únicos)
+  - [x]* 3.5 Escrever teste parametrizado da Property 14 (ids únicos)
     - **Property 14: Salvar um Chamado sempre atribui um id diferente de todos os já armazenados**
     - Salvar N ≥ 2 chamados (várias repetições), inclusive com uma nova instância do repositório por salvamento sobre o mesmo armazenamento, e conferir que os ids são dois a dois diferentes
     - **Validates: Requirements 11.5, 12.8**
 
-  - [ ]* 3.6 Escrever teste parametrizado da Property 15 (ida e volta)
+  - [x]* 3.6 Escrever teste parametrizado da Property 15 (ida e volta)
     - **Property 15: Salvar e depois ler reproduz o Chamado original (propriedade de ida e volta)**
     - Gerar ao menos 100 Chamados válidos, com 0 ou mais comentários, e comparar profundamente o Chamado salvo e o lido, incluindo `Date` com o mesmo valor em milissegundos e a ordem dos comentários
     - **Validates: Requirements 12.2, 12.3, 12.4**
