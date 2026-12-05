@@ -4,12 +4,16 @@ import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
 
 describe('LISTA_DE_USUARIOS', () => {
   it('tem ao menos 2 Solicitantes', () => {
-    const solicitantes = LISTA_DE_USUARIOS.filter((u) => u.perfil === Perfil.SOLICITANTE);
+    const solicitantes = LISTA_DE_USUARIOS.filter(
+      (u) => u.perfil === Perfil.SOLICITANTE,
+    );
     expect(solicitantes.length).toBeGreaterThanOrEqual(2);
   });
 
   it('tem ao menos 2 Atendentes', () => {
-    const atendentes = LISTA_DE_USUARIOS.filter((u) => u.perfil === Perfil.ATENDENTE);
+    const atendentes = LISTA_DE_USUARIOS.filter(
+      (u) => u.perfil === Perfil.ATENDENTE,
+    );
     expect(atendentes.length).toBeGreaterThanOrEqual(2);
   });
 

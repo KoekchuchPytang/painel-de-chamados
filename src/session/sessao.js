@@ -9,7 +9,9 @@ import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
 const CHAVE_USUARIO_ATUAL = 'painel-de-chamados:usuario-atual';
 
 /** Usuário usado quando não há valor guardado válido: o primeiro Solicitante da lista. */
-const USUARIO_PADRAO = LISTA_DE_USUARIOS.find((usuario) => usuario.perfil === Perfil.SOLICITANTE);
+const USUARIO_PADRAO = LISTA_DE_USUARIOS.find(
+  (usuario) => usuario.perfil === Perfil.SOLICITANTE,
+);
 
 /**
  * @typedef {import('./usuarios-demo.js').UsuarioDemo} Usuario
