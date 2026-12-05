@@ -56,3 +56,45 @@ describe('permiteAcao', () => {
     });
   });
 });
+
+describe('Property 12 (permissões)', () => {
+  const perfis = [
+    Perfil.ATENDENTE,
+    Perfil.SOLICITANTE,
+    undefined,
+    null,
+    '',
+    ' ',
+    'atendente',
+    'ATENDENTE',
+    'aTENDENTE',
+    'solicitante',
+    'SOLICITANTE',
+    'Solicitante ',
+    ' Atendente',
+    'Admin',
+    0,
+    {},
+  ];
+  const acoes = [
+    ...Object.values(Acao),
+    'excluir',
+    'assumir',
+    'ASSUMIR',
+    '',
+    undefined,
+    null,
+  ];
+
+  // Feature: dominio-e-dados, Property 12: Somente o Atendente tem permissão para qualquer uma das três ações
+  // Validates: Requirements 9.4, 9.6, 9.7, 9.9
+  it.each(perfis.flatMap((perfil) => acoes.map((acao) => [perfil, acao])))(
+    'permiteAcao(%j, %j) só é true para Atendente com ação válida',
+    (perfil, acao) => {
+      const esperado =
+        perfil === Perfil.ATENDENTE && Object.values(Acao).includes(acao);
+      expect(() => permiteAcao(perfil, acao)).not.toThrow();
+      expect(permiteAcao(perfil, acao)).toBe(esperado);
+    },
+  );
+});
