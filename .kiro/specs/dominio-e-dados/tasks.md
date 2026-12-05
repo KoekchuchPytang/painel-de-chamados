@@ -114,8 +114,8 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
   - [x] 1.18 Checkpoint: bloco do PR 4 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 2. PR 5: regras de status e permissões (branch `feat/regras-status`)
-  - [ ] 2.1 Criar a branch `feat/regras-status` a partir da `main` atualizada
+- [x] 2. PR 5: regras de status e permissões (branch `feat/regras-status`)
+  - [x] 2.1 Criar a branch `feat/regras-status` a partir da `main` atualizada
     - Confirmar que o PR 4 foi mergeado pela autora; então `git switch main`, `git pull` e `git switch -c feat/regras-status`
     - _Requirements: 14.5, 14.6_
 
@@ -200,28 +200,28 @@ Convenções (de `.kiro/steering/structure.md` e `tech.md`):
     - Usar Chamados que também violariam transição, comentário ou estado Fechado e conferir que o motivo devolvido é o de permissão
     - **Validates: Requirements 9.2, 9.3, 9.8**
 
-  - [ ]* 2.17 Fazer o commit "test: cobre transições e permissões"
+  - [x]* 2.17 Fazer o commit "test: cobre transições e permissões"
     - Rodar `npm run lint && npm test`
     - Adicionar ao commit apenas os arquivos de teste das tarefas 2.7 a 2.16
     - Mensagem: `test: cobre transições e permissões`
     - _Requirements: 14.4_
 
-  - [ ] 2.18 Rodar `npm run lint && npm test` no estado final do bloco
+  - [x] 2.18 Rodar `npm run lint && npm test` no estado final do bloco
     - Corrigir qualquer problema com commit pequeno e convencional, sem misturar mudanças lógicas
     - Rodar `git push -u origin feat/regras-status`
     - _Requirements: 14.4, 14.5, 14.6_
 
-  - [ ] 2.19 Abrir o PR da branch `feat/regras-status` (sem fazer merge)
+  - [x] 2.19 Abrir o PR da branch `feat/regras-status` (sem fazer merge)
     - Usar `gh pr create` com título e descrição em português e `Closes #N`
     - Não fazer merge. Parar e avisar a autora de que o PR está aberto
     - _Requirements: 14.5_
 
-  - [ ] 2.20 Lembrar a autora do próximo passo do fluxo
+  - [x] 2.20 Lembrar a autora do próximo passo do fluxo
     - Informar: esperar o CI ficar verde, mergear o PR 5 (ação dela), atualizar a `main` local e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que o próximo bloco é o PR 6, branch `feat/repositorio`, e a issue correspondente deve ir para "Doing"
     - _Requirements: 14.5_
 
-  - [ ] 2.21 Checkpoint: bloco do PR 5 concluído
+  - [x] 2.21 Checkpoint: bloco do PR 5 concluído
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 3. PR 6: repositório de chamados (branch `feat/repositorio`)
