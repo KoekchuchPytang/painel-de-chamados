@@ -1,13 +1,14 @@
 import { interpretarHash } from '../components/rotas.js';
 import { criarPaginaLista } from './pagina-lista.js';
 import { criarPaginaNaoEncontrada } from './pagina-nao-encontrada.js';
+import { criarPaginaNovo } from './pagina-novo.js';
 
 /**
  * Cria a página que corresponde a uma rota.
  *
- * Neste PR só existem as páginas "lista" e "não encontrada".
- * As rotas "novo" e "detalhe" ainda caem em "não encontrada":
- * o PR 9 registra a página de novo chamado e o PR 11 a de detalhe.
+ * Existem as páginas "lista", "novo" e "não encontrada".
+ * A rota "detalhe" ainda cai em "não encontrada":
+ * o PR 11 registra a página de detalhe.
  *
  * @param {import('../components/rotas.js').Rota} rota
  * @param {object} dependencias repositório, sessão etc., repassados às páginas
@@ -16,6 +17,9 @@ import { criarPaginaNaoEncontrada } from './pagina-nao-encontrada.js';
 function criarPaginaDaRota(rota, dependencias) {
   if (rota.tipo === 'lista') {
     return criarPaginaLista(dependencias);
+  }
+  if (rota.tipo === 'novo') {
+    return criarPaginaNovo(dependencias);
   }
   return criarPaginaNaoEncontrada();
 }
