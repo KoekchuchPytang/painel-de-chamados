@@ -2,6 +2,7 @@
 // Funções puras: sem DOM, sem localStorage e sem ler o relógio.
 
 import { CATEGORIAS, PRIORIDADES, Status } from './constantes.js';
+import { normalizarTexto } from './normalizar-texto.js';
 
 /** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
 
@@ -38,14 +39,21 @@ function filtroAtivo(valor, valoresValidos) {
  *  - Sempre devolve uma lista nova (mesmo sem filtros), mantendo a ordem recebida.
  *  - Filtro com valor inválido (inclusive '', undefined e null) é ignorado.
  *  - Todos os filtros ativos valem ao mesmo tempo (interseção).
+ *  - Busca: termo normalizado (sem caixa/acento, sem espaços nas pontas) procurado
+ *    no título e na descrição; termo vazio ou só espaços não filtra.
  *  - Não altera a lista nem os chamados recebidos.
  *  - Se `chamados` não for uma lista, devolve [].
  *
  * @param {Chamado[]} chamados lista de chamados
  * @param {Partial<Filtros>} [filtros] filtros escolhidos
+ * @param {string} [termoBusca] texto procurado no título e na descrição
  * @returns {Chamado[]}
  */
-export function filtrarChamados(chamados, filtros = FILTROS_VAZIOS) {
+export function filtrarChamados(
+  chamados,
+  filtros = FILTROS_VAZIOS,
+  termoBusca = '',
+) {
   if (!Array.isArray(chamados)) {
     return [];
   }
@@ -57,6 +65,10 @@ export function filtrarChamados(chamados, filtros = FILTROS_VAZIOS) {
   const filtrarCategoria = filtroAtivo(escolhas.categoria, CATEGORIAS);
   const filtrarPrioridade = filtroAtivo(escolhas.prioridade, PRIORIDADES);
 
+  // Termo sem espaços nas pontas e normalizado (sem acento, minúsculo).
+  // Se não for texto, vira '' e a busca fica inativa.
+  const termo = normalizarTexto(termoBusca).trim();
+
   // `filter` já cria uma lista nova e não altera a original.
   return chamados.filter((chamado) => {
     if (filtrarStatus && chamado.status !== escolhas.status) return false;
@@ -65,6 +77,13 @@ export function filtrarChamados(chamados, filtros = FILTROS_VAZIOS) {
     }
     if (filtrarPrioridade && chamado.prioridade !== escolhas.prioridade) {
       return false;
+    }
+    if (termo !== '') {
+      // `includes` compara texto puro (sem RegExp): ". * ( [ \" são literais.
+      // Só título e descrição entram na busca; o chamado original não muda.
+      const noTitulo = normalizarTexto(chamado.titulo).includes(termo);
+      const naDescricao = normalizarTexto(chamado.descricao).includes(termo);
+      if (!noTitulo && !naDescricao) return false;
     }
     return true;
   });
