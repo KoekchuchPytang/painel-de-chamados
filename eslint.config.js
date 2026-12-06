@@ -19,6 +19,22 @@ export default [
     },
   },
 
+  // Proíbe HTML em texto nas camadas de interface (evita injeção de HTML/XSS).
+  // Os testes ficam de fora, pois podem inspecionar o HTML gerado.
+  {
+    files: ['src/components/**/*.js', 'src/pages/**/*.js', 'src/main.js'],
+    ignores: ['**/*.test.js'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+          property,
+          message: 'Use textContent ou criarElemento.',
+        })),
+      ],
+    },
+  },
+
   // Desliga regras de estilo que conflitam com o Prettier (deve ser o último)
   prettier,
 ];
