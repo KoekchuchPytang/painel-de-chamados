@@ -88,6 +88,24 @@
   color: var(--cor-texto-secundario);
 }
 
+/* ---------- Detalhe do chamado ---------- */
+.detalhe-chamado {
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-card);
+  border-radius: var(--raio-borda);
+}
+.detalhe-titulo {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+.detalhe-linha {
+  margin: 0 0 var(--espaco-1);
+  overflow-wrap: anywhere;
+}
+.detalhe-rotulo {
+  color: var(--cor-texto-secundario);
+}
 /* ---------- Contador e mensagens ---------- */
 .contador {
   color: var(--cor-texto-secundario);

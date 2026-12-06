@@ -60,6 +60,7 @@ main {
 }
 
 .pagina-lista,
+.pagina-detalhe,
 .pagina-nao-encontrada {
   display: grid;
   gap: var(--espaco-3);
@@ -68,4 +69,28 @@ main {
 .resultados {
   display: grid;
   gap: var(--espaco-3);
+}
+
+/* Detalhe do chamado: linhas de informação com rótulo em destaque */
+.detalhe-chamado {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.detalhe-titulo {
+  margin: 0;
+}
+
+.detalhe-linha {
+  margin: 0;
+}
+
+.detalhe-rotulo {
+  font-weight: 600;
+}
+
+.regiao-detalhe,
+.regiao-avisos {
+  display: grid;
+  gap: var(--espaco-2);
 }

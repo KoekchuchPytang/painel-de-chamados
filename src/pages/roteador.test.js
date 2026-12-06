@@ -26,6 +26,17 @@ vi.mock('./pagina-novo.js', () => ({
   },
 }));
 
+// A página de detalhe falsa mostra o id recebido do roteador no texto.
+// Ela não se inscreve na sessão (a real também não).
+vi.mock('./pagina-detalhe.js', () => ({
+  criarPaginaDetalhe: (_dependencias, id) => {
+    const elemento = document.createElement('section');
+    elemento.className = 'pagina-detalhe-falsa';
+    elemento.textContent = id;
+    return { elemento, destruir: () => {} };
+  },
+}));
+
 /**
  * Sessão falsa que conta registros e cancelamentos de ouvintes.
  * `ativos()` devolve quantos ouvintes continuam registrados.
@@ -84,7 +95,7 @@ describe('iniciarRoteador', () => {
     ['', 'pagina-lista-falsa'],
     ['#/', 'pagina-lista-falsa'],
     ['#/novo', 'pagina-novo-falsa'],
-    ['#/chamado/abc', 'pagina-nao-encontrada'],
+    ['#/chamado/abc', 'pagina-detalhe-falsa'],
     ['#/qualquer-coisa', 'pagina-nao-encontrada'],
   ])(
     'ao iniciar com o hash "%s", a área principal mostra só a página "%s"',
@@ -97,6 +108,12 @@ describe('iniciarRoteador', () => {
       );
     },
   );
+
+  it('a rota de detalhe passa o id decodificado à página', () => {
+    const { areaPrincipal } = iniciar('#/chamado/a%20b');
+
+    expect(areaPrincipal.firstElementChild.textContent).toBe('a b');
+  });
 
   it('hash malformado ("%") mostra "não encontrada" sem criar a página da lista', () => {
     const { areaPrincipal, sessao } = iniciar('#/chamado/%E0%A4%A');
