@@ -132,3 +132,17 @@
   align-items: center;
   gap: var(--espaco-3);
 }
+
+/* ---------- Barra de controles (filtros, busca e ordenação) ---------- */
+.barra-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+}
+
+.barra-controles .campo-barra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
