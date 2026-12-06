@@ -1,0 +1,63 @@
+/*
+ * Tokens: valores reutilizados em todo o CSS (cores, espaçamentos, fonte).
+ * Os pares de cor seguem a tabela de contraste do design (mínimo 4,5:1 para
+ * texto e 3:1 para bordas e contorno de foco).
+ */
+:root {
+  /* Texto e fundo da página */
+  --cor-texto: #1f2933; /* sobre branco: cerca de 14:1 */
+  --cor-texto-secundario: #52606d; /* sobre branco: cerca de 6,4:1 */
+  --cor-fundo: #f5f7fa;
+  --cor-superficie: #ffffff;
+
+  /* Links e botão primário */
+  --cor-primaria: #1d4ed8; /* texto branco sobre ela: cerca de 6,7:1 */
+  --cor-primaria-texto: #ffffff;
+
+  /* Cabeçalho */
+  --cor-cabecalho: #102a43;
+  --cor-cabecalho-texto: #ffffff; /* sobre o cabeçalho: cerca de 14,6:1 */
+
+  /* Erro */
+  --cor-erro: #b42318; /* sobre branco: cerca de 6,6:1 */
+
+  /* Bordas de campos e cards (mínimo 3:1 para campos) */
+  --cor-borda-campo: #7b8794;
+  --cor-borda-card: #cbd2d9;
+
+  /* Foco do teclado: azul no conteúdo, amarelo no cabeçalho escuro */
+  --cor-foco: #1d4ed8;
+  --cor-foco-cabecalho: #ffd166;
+
+  /* Badges de status: texto / fundo */
+  --badge-aberto-texto: #1e3a8a;
+  --badge-aberto-fundo: #dbeafe;
+  --badge-em-andamento-texto: #78350f;
+  --badge-em-andamento-fundo: #fef3c7;
+  --badge-resolvido-texto: #14532d;
+  --badge-resolvido-fundo: #dcfce7;
+  --badge-fechado-texto: #323f4b;
+  --badge-fechado-fundo: #e4e7eb;
+
+  /* Badges de prioridade: texto / fundo */
+  --badge-baixa-texto: #0c4a6e;
+  --badge-baixa-fundo: #e0f2fe;
+  --badge-media-texto: #4c1d95;
+  --badge-media-fundo: #ede9fe;
+  --badge-alta-texto: #7c2d12;
+  --badge-alta-fundo: #ffedd5;
+  --badge-critica-texto: #ffffff;
+  --badge-critica-fundo: #b42318;
+
+  /* Espaçamentos */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 1rem;
+  --espaco-4: 1.5rem;
+  --espaco-5: 2rem;
+
+  /* Outros */
+  --raio-borda: 6px;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --largura-maxima: 60rem;
+}
