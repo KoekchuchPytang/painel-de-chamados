@@ -1,12 +1,15 @@
 // Formulário de novo chamado.
 // O componente só monta os campos e repassa os dados ao domínio (`criarChamado`).
 // Todas as regras de validação ficam em src/domain.
-// Nesta etapa os erros de validação ainda NÃO são exibidos (vêm na tarefa 2.6).
+// Os erros de validação devolvidos pelo domínio são exibidos ao lado dos campos.
 
 import { criarChamado } from '../domain/modelo-chamado.js';
 import { CATEGORIAS, PRIORIDADES } from '../domain/constantes.js';
 import { criarElemento } from './elemento.js';
 import { HASH_LISTA } from './rotas.js';
+
+// Ordem dos campos editáveis: define qual recebe o foco quando há erros.
+const ORDEM_DOS_CAMPOS = ['titulo', 'descricao', 'categoria', 'prioridade'];
 
 const MENSAGEM_FALHA_AO_SALVAR =
   'Não foi possível salvar o chamado. Tente novamente.';
@@ -86,6 +89,11 @@ export function criarFormularioNovoChamado({
   // Área onde aparece a mensagem de falha ao salvar.
   const areaAlerta = criarElemento('div', { classe: 'alerta-formulario' }, []);
 
+  // Erros que não pertencem a um campo editável (ex.: dataAtual), no início.
+  const areaErrosGerais = criarElemento('div', {}, []);
+  // Erro do solicitante, exibido ao lado do texto dele.
+  const areaErroSolicitante = criarElemento('div', {}, []);
+
   const botaoCriar = criarElemento('button', { type: 'submit' }, [
     'Criar chamado',
   ]);
@@ -96,6 +104,7 @@ export function criarFormularioNovoChamado({
       'form',
       { classe: 'formulario-novo-chamado', novalidate: true },
       [
+        areaErrosGerais,
         areaAlerta,
         criarElemento('div', { classe: 'campo' }, [
           criarElemento('label', { for: 'campo-titulo' }, ['Título']),
@@ -116,6 +125,7 @@ export function criarFormularioNovoChamado({
         criarElemento('div', { classe: 'campo' }, [
           criarElemento('span', {}, ['Solicitante: ']),
           textoSolicitante,
+          areaErroSolicitante,
         ]),
         criarElemento('div', { classe: 'acoes-formulario' }, [
           botaoCriar,
@@ -125,10 +135,76 @@ export function criarFormularioNovoChamado({
     )
   );
 
+  // Campos que mostram o erro logo abaixo, na ordem em que o foco é decidido.
+  const camposPorNome = {
+    titulo: campoTitulo,
+    descricao: campoDescricao,
+    categoria: campoCategoria,
+    prioridade: campoPrioridade,
+  };
+
+  /** Remove mensagens, aria-invalid e aria-describedby do envio anterior. */
+  function limparErros() {
+    areaAlerta.replaceChildren();
+    areaErrosGerais.replaceChildren();
+    areaErroSolicitante.replaceChildren();
+    formulario.querySelectorAll('.erro-campo').forEach((p) => p.remove());
+    ORDEM_DOS_CAMPOS.forEach((nome) => {
+      camposPorNome[nome].removeAttribute('aria-invalid');
+      camposPorNome[nome].removeAttribute('aria-describedby');
+    });
+  }
+
+  /**
+   * Mostra os erros devolvidos pelo domínio (as mensagens vêm prontas de lá).
+   * @param {{ campo: string, mensagem: string }[]} erros
+   */
+  function mostrarErros(erros) {
+    // Só o primeiro erro de cada campo é mostrado.
+    const primeiroErroPorCampo = new Map();
+    erros.forEach((erro) => {
+      if (!primeiroErroPorCampo.has(erro.campo)) {
+        primeiroErroPorCampo.set(erro.campo, erro);
+      }
+    });
+
+    primeiroErroPorCampo.forEach((erro, nomeDoCampo) => {
+      const campo = camposPorNome[nomeDoCampo];
+      if (campo) {
+        // Erro de campo editável: mensagem abaixo do campo, ligada a ele.
+        const idErro = `erro-${nomeDoCampo}`;
+        campo.setAttribute('aria-invalid', 'true');
+        campo.setAttribute('aria-describedby', idErro);
+        campo.parentElement.appendChild(
+          criarElemento(
+            'p',
+            { id: idErro, classe: 'erro-campo', texto: erro.mensagem },
+            [],
+          ),
+        );
+      } else {
+        // Solicitante fica ao lado do seu texto; os demais, no início do formulário.
+        const destino =
+          nomeDoCampo === 'solicitante' ? areaErroSolicitante : areaErrosGerais;
+        destino.appendChild(
+          criarElemento('p', { role: 'alert', texto: erro.mensagem }, []),
+        );
+      }
+    });
+
+    // Foco no primeiro campo com erro, seguindo a ordem do formulário.
+    const primeiroComErro = ORDEM_DOS_CAMPOS.find((nome) =>
+      primeiroErroPorCampo.has(nome),
+    );
+    if (primeiroComErro) {
+      camposPorNome[primeiroComErro].focus();
+    }
+  }
+
   formulario.addEventListener('submit', (evento) => {
     // Evita que o navegador recarregue a página.
     evento.preventDefault();
-    areaAlerta.replaceChildren();
+    limparErros();
 
     const dados = {
       titulo: /** @type {HTMLInputElement} */ (campoTitulo).value,
@@ -142,8 +218,8 @@ export function criarFormularioNovoChamado({
     const resultado = criarChamado(dados, obterDataAtual());
 
     // Com erros de validação, nada é salvo e os valores continuam nos campos.
-    // (A exibição dos erros será feita na tarefa 2.6.)
     if (!resultado.sucesso) {
+      mostrarErros(resultado.erros ?? []);
       return;
     }
 
