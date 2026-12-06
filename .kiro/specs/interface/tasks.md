@@ -17,7 +17,7 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
 
 ## Tasks
 
-- [ ] 1. PR 8: lista de chamados (branch `feat/lista-chamados`)
+- [x] 1. PR 8: lista de chamados (branch `feat/lista-chamados`)
   - [x] 1.1 Lembrete: a autora cria a branch `feat/lista-chamados` a partir da `main` atualizada
     - A autora executa `git switch main`, `git pull` e `git switch -c feat/lista-chamados`; o agente não executa Git
     - Lembrar que a issue correspondente deve estar em "Doing" no quadro
@@ -221,20 +221,20 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 5.1, 1.1, 16.1_
 
-  - [~] 1.37 Checkpoint: bloco do PR 8 concluído
+  - [x] 1.37 Checkpoint: bloco do PR 8 concluído
     - Rodar, nesta ordem, `npm run format`, `npm run lint` e `npm test`, e corrigir o que falhar (correções pequenas, uma mudança lógica por commit, com a autora commitando)
     - Lembrar a autora do próximo passo: `git push -u origin feat/lista-chamados`, abrir o PR com `Closes #N`, esperar o CI ficar verde, **não mergear antes de revisar** (o agente nunca faz merge) e, depois do merge feito por ela, atualizar a `main` e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que o próximo bloco é o PR 9, branch `feat/novo-chamado`
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.9_
 
-- [ ] 2. PR 9: novo chamado (branch `feat/novo-chamado`)
-  - [~] 2.1 Lembrete: a autora cria a branch `feat/novo-chamado` a partir da `main` atualizada
+- [x] 2. PR 9: novo chamado (branch `feat/novo-chamado`)
+  - [x] 2.1 Lembrete: a autora cria a branch `feat/novo-chamado` a partir da `main` atualizada
     - Confirmar que o PR 8 foi mergeado por ela; então `git switch main`, `git pull` e `git switch -c feat/novo-chamado`; o agente não executa Git
     - Lembrar que a issue correspondente deve ir para "Doing"
     - _Requirements: 17.9_
 
-  - [~] 2.2 Criar `src/components/formulario-novo-chamado.js` com `criarFormularioNovoChamado` (sem exibir erros de validação ainda)
+  - [x] 2.2 Criar `src/components/formulario-novo-chamado.js` com `criarFormularioNovoChamado` (sem exibir erros de validação ainda)
     - Campos com `<label for>`: título (`input`), descrição (`textarea`), categoria e prioridade (`select` com opção inicial `value=""` "Selecione a categoria" / "Selecione a prioridade", seguida de `CATEGORIAS` e `PRIORIDADES` na ordem do domínio)
     - Solicitante em texto somente leitura com o nome do usuário atual (atualizado por `aoMudarUsuario`), botão "Criar chamado" e link "Cancelar" para `#/`
     - No envio: `preventDefault()`, montar `{ titulo, descricao, categoria, prioridade, solicitante }`, chamar `criarChamado(dados, obterDataAtual())` uma vez; com `sucesso: true` chamar `aoCriar(chamado)`; se `aoCriar` lançar, mostrar "Não foi possível salvar o chamado. Tente novamente." em `role="alert"` e manter os valores
@@ -242,47 +242,47 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Devolver `{ elemento, destruir }`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.9_
 
-  - [~] 2.3 Criar `src/pages/pagina-novo.js` e registrá-la no roteador
+  - [x] 2.3 Criar `src/pages/pagina-novo.js` e registrá-la no roteador
     - `criarPaginaNovo(dependencias)` compõe o formulário; `aoCriar` faz `const salvo = repositorio.salvar(chamado); navegar(montarHashDetalhe(salvo.id));`; `destruir` chama o `destruir` do formulário
     - Em `src/pages/roteador.js`, a rota `novo` passa a criar a página (a rota `detalhe` continua pendente até o PR 11)
     - Acrescentar em `src/styles/componentes.css` os estilos do formulário e das mensagens de erro (texto vermelho da tabela de contraste, `aria-invalid` com borda e mensagem em texto)
     - _Requirements: 6.5, 6.6, 1.2, 16.9_
 
-  - [~] 2.4 Escrever testes do formulário e da página em `src/components/formulario-novo-chamado.test.js` e `src/pages/pagina-novo.test.js`
+  - [x] 2.4 Escrever testes do formulário e da página em `src/components/formulario-novo-chamado.test.js` e `src/pages/pagina-novo.test.js`
     - Exemplos: 4 campos e botão, labels vinculados por `for`/`id`, categorias e prioridades na ordem do domínio, opção inicial vazia selecionada, solicitante somente leitura e sem campo de nome livre, `preventDefault` no envio, `criarChamado` chamado uma vez com a data fixa, `salvar` chamado uma vez e `navegar` recebendo `montarHashDetalhe(id salvo)`, falha de `salvar` mantém valores, mostra `role="alert"` e não navega, link Cancelar não chama `criarChamado` nem `salvar`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 6.9, 17.4, 17.5_
 
-  - [~] 2.5 Ponto de commit: `feat: adiciona formulário`
+  - [x] 2.5 Ponto de commit: `feat: adiciona formulário`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/components/formulario-novo-chamado.js`, `src/pages/pagina-novo.js`, `src/pages/roteador.js`, `src/styles/componentes.css` e os testes `*.test.js` correspondentes (se escritos)
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 6.1, 6.5_
 
-  - [~] 2.6 Exibir os erros de validação no formulário
+  - [x] 2.6 Exibir os erros de validação no formulário
     - Antes de cada envio, remover mensagens anteriores, `aria-invalid` e a referência em `aria-describedby`
     - Com `sucesso: false`: um `<p id="erro-<campo>" class="erro-campo">` por campo inválido (só o primeiro erro de cada campo, texto idêntico ao do domínio), `aria-invalid="true"` e `aria-describedby` no campo, e foco no primeiro campo com erro na ordem `ORDEM_DOS_CAMPOS = ['titulo', 'descricao', 'categoria', 'prioridade']`
     - Erro de `solicitante`: `<p role="alert">` ao lado do texto do solicitante, sem mover o foco; qualquer outro `campo` (ex.: `dataAtual`): `<p role="alert">` no início do formulário, sem descartar os demais erros nem os valores
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 16.9_
 
-  - [~] 2.7 Escrever teste parametrizado da Property 13 em `src/components/formulario-novo-chamado.test.js`
+  - [x] 2.7 Escrever teste parametrizado da Property 13 em `src/components/formulario-novo-chamado.test.js`
     - **Property 13: Erros de validação aparecem um por campo, com acessibilidade e sem perda de dados**
     - `it.each` com formulários inválidos fixos (cada campo vazio isolado, título com 4 caracteres, todos vazios, categoria e prioridade vazias, descrição só com espaços): uma mensagem por campo igual à do domínio, `aria-invalid` e `aria-describedby` só nos campos inválidos, foco no primeiro inválido, valores mantidos, `salvar` não chamado; ao corrigir e reenviar, nenhum erro nem atributo permanece
     - **Validates: Requirements 6.7, 7.1, 7.2, 7.3, 7.4, 7.5**
     - _Requirements: 6.7, 7.1, 7.2, 7.3, 7.4, 7.5, 17.2_
 
-  - [~] 2.8 Escrever testes de exemplo dos erros fora de campo e da Property 5 (mensagens)
+  - [x] 2.8 Escrever testes de exemplo dos erros fora de campo e da Property 5 (mensagens)
     - Erro `solicitante` (domínio simulado com `vi.fn`) aparece em `role="alert"` ao lado do solicitante sem mover o foco; erro `dataAtual` aparece em `role="alert"` no início do formulário sem apagar outros erros nem valores; segundo erro do mesmo campo é descartado
     - **Property 5: Texto de usuário é sempre literal** (parte das mensagens de erro): `it.each` com as cargas fixas como mensagem simulada do domínio, exibidas em `textContent` sem criar elementos
     - **Validates: Requirements 7.6, 7.7, 7.8, 15.3**
     - _Requirements: 7.1, 7.6, 7.7, 7.8, 15.3, 17.2_
 
-  - [~] 2.9 Ponto de commit: `feat: exibe erros de validação`
+  - [x] 2.9 Ponto de commit: `feat: exibe erros de validação`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/components/formulario-novo-chamado.js`, `src/styles/componentes.css` e os testes das tarefas 2.7 e 2.8 em `src/components/formulario-novo-chamado.test.js` (se escritos)
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 7.1, 7.3_
 
-  - [~] 2.10 Checkpoint: bloco do PR 9 concluído
+  - [x] 2.10 Checkpoint: bloco do PR 9 concluído
     - Rodar, nesta ordem, `npm run format`, `npm run lint` e `npm test`, e corrigir o que falhar
     - Lembrar a autora do próximo passo: `git push -u origin feat/novo-chamado`, abrir o PR com `Closes #N`, esperar o CI ficar verde, **não mergear antes de revisar** (o agente nunca faz merge) e, depois do merge feito por ela, atualizar a `main` e anotar em `docs/uso-de-ia.md`
     - Informar que o próximo bloco é o PR 10, branch `feat/filtros-ordenacao`
