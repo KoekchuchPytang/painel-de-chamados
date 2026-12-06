@@ -289,119 +289,119 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.9_
 
-- [ ] 3. PR 10: filtros, busca e ordenação (branch `feat/filtros-ordenacao`)
-  - [~] 3.1 Lembrete: a autora cria a branch `feat/filtros-ordenacao` a partir da `main` atualizada
+- [x] 3. PR 10: filtros, busca e ordenação (branch `feat/filtros-ordenacao`)
+  - [x] 3.1 Lembrete: a autora cria a branch `feat/filtros-ordenacao` a partir da `main` atualizada
     - Confirmar que o PR 9 foi mergeado por ela; então `git switch main`, `git pull` e `git switch -c feat/filtros-ordenacao`; o agente não executa Git
     - Lembrar que a issue correspondente deve ir para "Doing"
     - _Requirements: 17.9_
 
-  - [~] 3.2 Criar `src/domain/filtragem-chamados.js` com filtros por status, categoria e prioridade
+  - [x] 3.2 Criar `src/domain/filtragem-chamados.js` com filtros por status, categoria e prioridade
     - Exportar `FILTROS_VAZIOS` (congelado) e `filtrarChamados(chamados, filtros, termoBusca)`; nesta etapa só os três filtros: lista nova (distinta por identidade), mesma ordem, interseção dos filtros ativos, filtro com valor fora do conjunto válido (inclusive `''`, `undefined`, `null`) ignorado, entrada que não é lista devolve `[]`
     - Validade conferida com `Object.values(Status).includes(...)`, `CATEGORIAS.includes(...)` e `PRIORIDADES.includes(...)`, sem repetir textos literais; sem DOM, sem `localStorage` e sem ler o relógio
     - _Requirements: 8.1, 8.2, 8.4, 8.6, 8.7, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9_
 
-  - [~] 3.3 Escrever testes de `filtrarChamados` (filtros) em `src/domain/filtragem-chamados.test.js`
+  - [x] 3.3 Escrever testes de `filtrarChamados` (filtros) em `src/domain/filtragem-chamados.test.js`
     - Rodam em Node (sem `@vitest-environment jsdom`), pois o domínio não usa DOM
     - `it.each` com listas fixas: um filtro de cada tipo devolve só os chamados correspondentes; dois filtros juntos; filtros inativos (`FILTROS_VAZIOS`, `undefined`, `{}`, `{ status: 'Inexistente' }`, `{ categoria: '' }`, `{ prioridade: null }`) devolvem todos na mesma ordem; lista vazia devolve lista vazia; resultado é lista nova
     - Teste obrigatório: o Requirement 8.1 exige arquivo de teste ao lado de cada módulo novo do domínio
     - _Requirements: 8.1, 8.2, 8.4, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9, 17.1, 17.2_
 
-  - [~] 3.4 Ponto de commit: `feat: filtra por status, categoria e prioridade`
+  - [x] 3.4 Ponto de commit: `feat: filtra por status, categoria e prioridade`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/domain/filtragem-chamados.js` e `src/domain/filtragem-chamados.test.js`
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 9.2, 9.3, 9.4_
 
-  - [~] 3.5 Criar `src/domain/normalizar-texto.js` e acrescentar a busca por texto a `filtrarChamados`
+  - [x] 3.5 Criar `src/domain/normalizar-texto.js` e acrescentar a busca por texto a `filtrarChamados`
     - `normalizarTexto(texto)`: decompõe em NFD, remove marcas `\p{M}`, converte para minúsculas; valor que não é texto vira `''`; idempotente
     - Busca: termo sem espaços nas pontas, normalizado, procurado com `String.prototype.includes` no título e na descrição normalizados; sem `RegExp`, então `. * ( [ \` são literais; termo vazio ou só espaços não filtra; combinada com os filtros por interseção; o texto exibido não muda
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 8.6_
 
-  - [~] 3.6 Escrever testes de `normalizarTexto` e da busca
+  - [x] 3.6 Escrever testes de `normalizarTexto` e da busca
     - Em `src/domain/normalizar-texto.test.js`: **Property 6: Normalização de texto ignora caixa e acento e é idempotente**, com `it.each` (`'Conexão'`, `'ÚLTIMO'`, `'réde'`, `'ação'`, `'Ça va'`, `''`, `'abc'` e entradas `undefined`, `null`, `5` devolvendo `''`)
     - Em `src/domain/filtragem-chamados.test.js`: **Property 9: Busca ignora caixa e acento nos dois sentidos, procura só em título e descrição e trata especiais como literal**, com `it.each` nos pares `('conexao', 'Conexão')`, `('ÚLTIMO', 'ultimo')`, `('rede', 'Réde')`, `('REDE', 'rede')`, `('rede', 'REDE')`, nos campos título e descrição; termos especiais `'.'`, `'*'`, `'('`, `'['`, `'\\'`, `'a.c'`, `'+'` sem lançar erro (`'.'` não encontra `'abc'`); termo só presente em solicitante, responsável ou categoria não encontra; espaços nas pontas ignorados; termos inativos (`''`, `'   '`, `'\t'`, `undefined`) não excluem ninguém
     - Testes obrigatórios (Requirements 8.1 e 17.10)
     - **Validates: Requirements 10.2, 10.3, 10.4, 10.5, 10.7**
     - _Requirements: 8.1, 10.2, 10.3, 10.4, 10.5, 10.7, 17.2, 17.10_
 
-  - [~] 3.7 Ponto de commit: `feat: adiciona busca por texto`
+  - [x] 3.7 Ponto de commit: `feat: adiciona busca por texto`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/domain/normalizar-texto.js`, `src/domain/normalizar-texto.test.js`, `src/domain/filtragem-chamados.js` e `src/domain/filtragem-chamados.test.js`
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 10.2, 10.3_
 
-  - [~] 3.8 Criar `src/domain/ordenacao-chamados.js` com `Ordenacao` e `ordenarChamados`
+  - [x] 3.8 Criar `src/domain/ordenacao-chamados.js` com `Ordenacao` e `ordenarChamados`
     - `Ordenacao = { MAIS_ANTIGO_PRIMEIRO: 'maisAntigoPrimeiro', MAIS_RECENTE_PRIMEIRO: 'maisRecentePrimeiro' }`
     - `ordenarChamados(chamados, ordenacao)` pura: lista nova; prioridade primeiro (ranking derivado da posição em `PRIORIDADES`, Crítica sempre no topo; prioridade fora de `PRIORIDADES` depois das válidas); depois `dataCriacao` (não `dataAtualizacao`), data inválida depois das válidas sem entrar na subtração; empates mantêm a ordem recebida; `Ordenacao` ausente ou desconhecida usa `MAIS_ANTIGO_PRIMEIRO`, sem lançar erro
     - Comentar o comparador passo a passo, para a autora explicar
     - _Requirements: 8.1, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 11.2, 11.3, 11.4, 11.5, 11.7, 11.8_
 
-  - [~] 3.9 Escrever testes de `ordenarChamados` em `src/domain/ordenacao-chamados.test.js`
+  - [x] 3.9 Escrever testes de `ordenarChamados` em `src/domain/ordenacao-chamados.test.js`
     - **Property 10: Ordenação por prioridade, data e estabilidade**
     - `it.each` cruzando as ordenações `[MAIS_ANTIGO_PRIMEIRO, MAIS_RECENTE_PRIMEIRO, 'invalida', undefined]` com listas fixas (todas as prioridades misturadas, vários Críticos, empates de prioridade e data, prioridades inválidas, datas inválidas, lista vazia, um elemento): Críticos antes dos demais, prioridade nunca piora, datas crescem ou decrescem dentro da prioridade, estabilidade nos empates, prioridade inválida por último, `dataCriacao` e não `dataAtualizacao`, mesmos ids sem omitir nem duplicar, idempotência
     - Testes obrigatórios (Requirements 8.1 e 17.11)
     - **Validates: Requirements 8.5, 8.8, 11.2, 11.3, 11.4, 11.5, 11.7, 11.8**
     - _Requirements: 8.1, 8.5, 8.8, 11.2, 11.3, 11.4, 11.5, 11.7, 11.8, 17.2, 17.11_
 
-  - [~] 3.10 Ponto de commit: `feat: ordena críticos no topo`
+  - [x] 3.10 Ponto de commit: `feat: ordena críticos no topo`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/domain/ordenacao-chamados.js` e `src/domain/ordenacao-chamados.test.js`
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 11.2, 11.4_
 
-  - [~] 3.11 Escrever teste parametrizado da Property 7 (filtros combinados)
+  - [x] 3.11 Escrever teste parametrizado da Property 7 (filtros combinados)
     - **Property 7: Filtros combinados equivalem à interseção e não dependem da ordem**
     - Em `src/domain/filtragem-chamados.test.js`, `it.each` com combinações fixas (só status, só categoria, só prioridade, cada par, os três) sobre uma lista fixa que cobre todos os valores: o resultado é a interseção dos resultados individuais, na ordem recebida; aplicar os filtros em sequência em qualquer ordem dá o mesmo resultado; filtros mais termo de busca dão a interseção dos dois resultados, qualquer que seja o critério aplicado primeiro
     - Teste obrigatório (Requirement 17.10: filtros combinados e busca combinada com filtros)
     - **Validates: Requirements 9.2, 9.3, 9.4, 9.6, 10.6**
     - _Requirements: 9.6, 10.6, 17.2, 17.10_
 
-  - [~] 3.12 Escrever teste parametrizado da Property 8 (filtro ou busca inativos)
+  - [x] 3.12 Escrever teste parametrizado da Property 8 (filtro ou busca inativos)
     - **Property 8: Filtro ou busca inativos não excluem ninguém**
     - `it.each` com filtros inativos (`FILTROS_VAZIOS`, `undefined`, `{}`, `{ status: 'Inexistente' }`, `{ categoria: '' }`, `{ prioridade: null }`) combinados com termos inativos (`''`, `'   '`, `'\t'`, `undefined`): todos os chamados, na mesma ordem, em lista nova; lista vazia devolve lista vazia
     - **Validates: Requirements 8.4, 9.5, 9.9, 10.5**
     - _Requirements: 8.4, 9.5, 9.9, 10.5, 17.2_
 
-  - [~] 3.13 Escrever teste parametrizado da Property 11 (pureza)
+  - [x] 3.13 Escrever teste parametrizado da Property 11 (pureza)
     - **Property 11: Filtrar e ordenar são puras**
     - `it.each` com casos fixos (filtros e busca ativos, sem filtros, lista vazia): cópia profunda antes e depois igual para lista, chamados e filtros; resultado diferente por identidade; duas chamadas com as mesmas entradas dão resultados iguais
     - **Validates: Requirements 8.2, 8.3, 8.4, 8.6**
     - _Requirements: 8.2, 8.3, 8.4, 8.6, 17.2_
 
-  - [~] 3.14 Ponto de commit: `test: cobre filtros combinados`
+  - [x] 3.14 Ponto de commit: `test: cobre filtros combinados`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/domain/filtragem-chamados.test.js` e `src/domain/ordenacao-chamados.test.js` (apenas os testes das tarefas 3.11 a 3.13)
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 17.10, 17.11_
 
-  - [~] 3.15 Criar `src/components/barra-controles.js` com `criarBarraControles`
+  - [x] 3.15 Criar `src/components/barra-controles.js` com `criarBarraControles`
     - `<div role="search">` (sem `<form>`) com selects de Status ("Todos"), Categoria ("Todas") e Prioridade ("Todas"), cada um com `<label for>` e opção `value=""` inicial seguida das constantes do domínio; campo `<input type="search">` com label; seletor de ordenação com "Mais antigo primeiro" (padrão) e "Mais recente primeiro" e label
     - A cada mudança (`change` e `input`) chamar `aoMudar` com um objeto novo de `EstadoLista`; a barra é criada uma vez e nunca recriada
     - _Requirements: 9.1, 9.8, 10.1, 10.8, 11.1, 16.4_
 
-  - [~] 3.16 Escrever testes de exemplo em `src/components/barra-controles.test.js`
+  - [x] 3.16 Escrever testes de exemplo em `src/components/barra-controles.test.js`
     - Opções e labels de cada controle, estado inicial em "Todos"/"Todas" e "Mais antigo primeiro", `aoMudar` recebe o estado novo a cada mudança, Enter no campo de busca não envia nada
     - _Requirements: 9.1, 9.8, 10.1, 10.8, 11.1, 17.1_
 
-  - [~] 3.17 Integrar filtros, busca e ordenação em `src/pages/pagina-lista.js`
+  - [x] 3.17 Integrar filtros, busca e ordenação em `src/pages/pagina-lista.js`
     - Guardar `estado` (`EstadoLista` inicial: `FILTROS_VAZIOS`, `''`, `Ordenacao.MAIS_ANTIGO_PRIMEIRO`) e `chamadosLidos` em variáveis locais; a cada `aoMudar` aplicar `filtrarChamados` e depois `ordenarChamados` e substituir só a região de resultados com `replaceChildren`, sem reler o repositório e sem recriar a barra
     - Mensagens: "Nenhum chamado cadastrado." com link para `#/novo` (repositório vazio) e "Nenhum chamado corresponde aos filtros." (filtragem vazia, mantendo filtros e texto digitado); no erro de leitura a barra não é exibida
     - Acrescentar em `src/styles/componentes.css` os estilos da barra de controles
     - _Requirements: 5.1, 5.2, 5.3, 5.5, 9.7, 9.8, 10.8, 11.6_
 
-  - [~] 3.18 Escrever teste parametrizado da Property 12 em `src/pages/pagina-lista.test.js`
+  - [x] 3.18 Escrever teste parametrizado da Property 12 em `src/pages/pagina-lista.test.js`
     - **Property 12: A lista exibida corresponde ao estado e é lida uma vez**
     - `it.each` com roteiros fixos (mudar status; mudar categoria; digitar termo; mudar ordenação; voltar tudo para "Todos"; combinar filtros sem resultado): cards iguais a `ordenarChamados(filtrarChamados(lidos, filtros, termo), ordenacao)` na mesma ordem, contador igual ao número de cards, `listarTodos` chamado 1 vez no total, campo de busca mantém o mesmo elemento e o texto digitado, mensagens de vazio só nos casos corretos
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 9.7, 10.8, 11.6**
     - _Requirements: 5.1, 5.2, 5.3, 5.5, 9.7, 10.8, 11.6, 17.2, 17.4_
 
-  - [~] 3.19 **[commit extra]** Ponto de commit: `feat: adiciona filtros e busca à página de lista`
+  - [x] 3.19 **[commit extra]** Ponto de commit: `feat: adiciona filtros e busca à página de lista`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/components/barra-controles.js`, `src/components/barra-controles.test.js` (se escrito), `src/pages/pagina-lista.js`, `src/pages/pagina-lista.test.js` (se alterado) e `src/styles/componentes.css`
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 9.1, 9.7, 11.6_
 
-  - [~] 3.20 Checkpoint: bloco do PR 10 concluído
+  - [x] 3.20 Checkpoint: bloco do PR 10 concluído
     - Rodar, nesta ordem, `npm run format`, `npm run lint` e `npm test`, e corrigir o que falhar
     - Lembrar a autora do próximo passo: `git push -u origin feat/filtros-ordenacao`, abrir o PR com `Closes #N`, esperar o CI ficar verde, **não mergear antes de revisar** (o agente nunca faz merge) e, depois do merge feito por ela, atualizar a `main` e anotar em `docs/uso-de-ia.md`
     - Informar que o próximo bloco é o PR 11, branch `feat/detalhe-chamado`

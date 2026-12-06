@@ -1,17 +1,27 @@
+import { criarBarraControles } from '../components/barra-controles.js';
 import { criarElemento } from '../components/elemento.js';
 import { criarListaChamados } from '../components/lista-chamados.js';
 import { HASH_NOVO } from '../components/rotas.js';
+import {
+  FILTROS_VAZIOS,
+  filtrarChamados,
+} from '../domain/filtragem-chamados.js';
+import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados.js';
 
 /**
  * @typedef {import('../services/repositorio-chamados.js').RepositorioChamados} RepositorioChamados
  * @typedef {ReturnType<typeof import('../session/sessao.js').criarSessao>} Sessao
+ * @typedef {import('../components/barra-controles.js').EstadoLista} EstadoLista
  */
 
 /**
- * Página da lista de chamados (ainda sem filtros, busca e ordenação).
+ * Página da lista de chamados, com filtros, busca e ordenação.
  * - Lê os chamados do repositório exatamente 1 vez.
- * - Mostra o contador, a lista de cards na ordem do repositório,
- *   a mensagem de "nenhum chamado" ou a mensagem de erro de leitura.
+ * - A barra de controles é criada uma única vez e nunca recriada
+ *   (assim o campo de busca mantém foco e texto).
+ * - A cada mudança, só a região de resultados (contador, lista e mensagens)
+ *   é refeita: primeiro filtra, depois ordena.
+ * - Em erro de leitura mostra só o alerta, sem a barra.
  * - Não depende do usuário atual, então não assina a sessão.
  *
  * @param {{ repositorio: RepositorioChamados, sessao: Sessao }} dependencias
@@ -24,10 +34,15 @@ export function criarPaginaLista({ repositorio }) {
   // Região onde ficam o contador, os cards ou as mensagens.
   const regiaoResultados = criarElemento('div', { classe: 'resultados' });
 
+  const elemento = criarElemento('section', { classe: 'pagina-lista' }, [
+    titulo,
+  ]);
+
   // Única leitura do repositório. Se falhar, mostramos só o aviso de erro.
+  /** @type {Array<import('../domain/modelo-chamado.js').Chamado>} */
+  let chamadosLidos;
   try {
-    const chamados = repositorio.listarTodos();
-    regiaoResultados.replaceChildren(...montarResultados(chamados));
+    chamadosLidos = repositorio.listarTodos();
   } catch {
     regiaoResultados.replaceChildren(
       criarElemento('p', {
@@ -35,25 +50,57 @@ export function criarPaginaLista({ repositorio }) {
         texto: 'Não foi possível carregar os chamados. Tente novamente.',
       }),
     );
+    elemento.append(regiaoResultados);
+    return { elemento, destruir() {} };
   }
 
-  const elemento = criarElemento('section', { classe: 'pagina-lista' }, [
-    titulo,
-    regiaoResultados,
-  ]);
+  // Estado atual dos controles (começa sem filtros, sem busca, mais antigo primeiro).
+  /** @type {EstadoLista} */
+  let estado = {
+    filtros: { ...FILTROS_VAZIOS },
+    termoBusca: '',
+    ordenacao: Ordenacao.MAIS_ANTIGO_PRIMEIRO,
+  };
 
-  // Nada para cancelar: a página não se inscreve em nenhum evento.
+  /** Refaz só a região de resultados a partir de `chamadosLidos` e `estado`. */
+  function atualizarResultados() {
+    const filtrados = filtrarChamados(
+      chamadosLidos,
+      estado.filtros,
+      estado.termoBusca,
+    );
+    const ordenados = ordenarChamados(filtrados, estado.ordenacao);
+    regiaoResultados.replaceChildren(
+      ...montarResultados(ordenados, chamadosLidos.length === 0),
+    );
+  }
+
+  // A barra é criada uma única vez; ao mudar, só guardamos o novo estado.
+  const barra = criarBarraControles({
+    estadoInicial: estado,
+    aoMudar(novoEstado) {
+      estado = novoEstado;
+      atualizarResultados();
+    },
+  });
+
+  atualizarResultados();
+  elemento.append(barra.elemento, regiaoResultados);
+
+  // Nada para cancelar: a página não se inscreve em nenhum evento externo.
   function destruir() {}
 
   return { elemento, destruir };
 }
 
 /**
- * Monta os elementos da região de resultados para uma lista de chamados.
+ * Monta os elementos da região de resultados.
  * @param {Array<import('../domain/modelo-chamado.js').Chamado>} chamados
+ *   chamados já filtrados e ordenados
+ * @param {boolean} repositorioVazio true se não existe nenhum chamado cadastrado
  * @returns {HTMLElement[]}
  */
-function montarResultados(chamados) {
+function montarResultados(chamados, repositorioVazio) {
   // O número mostrado é sempre o de cards exibidos.
   const quantidade = chamados.length;
   const textoContador =
@@ -65,7 +112,7 @@ function montarResultados(chamados) {
     texto: textoContador,
   });
 
-  if (quantidade === 0) {
+  if (quantidade === 0 && repositorioVazio) {
     const mensagemVazia = criarElemento('p', {
       classe: 'mensagem-vazia',
       texto: 'Nenhum chamado cadastrado.',
@@ -75,6 +122,15 @@ function montarResultados(chamados) {
       texto: 'Criar um chamado',
     });
     return [contador, mensagemVazia, linkNovo];
+  }
+
+  if (quantidade === 0) {
+    // Há chamados, mas nenhum passa pelos filtros/busca.
+    const mensagemSemResultado = criarElemento('p', {
+      classe: 'mensagem-sem-resultado',
+      texto: 'Nenhum chamado corresponde aos filtros.',
+    });
+    return [contador, mensagemSemResultado];
   }
 
   return [contador, criarListaChamados(chamados)];
