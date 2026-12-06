@@ -15,6 +15,17 @@ vi.mock('./pagina-lista.js', () => ({
   },
 }));
 
+// A página de novo chamado também é falsa e se inscreve na sessão,
+// pelo mesmo motivo (o formulário real exige uma sessão completa).
+vi.mock('./pagina-novo.js', () => ({
+  criarPaginaNovo: ({ sessao }) => {
+    const elemento = document.createElement('section');
+    elemento.className = 'pagina-novo-falsa';
+    const cancelar = sessao.aoMudarUsuario(() => {});
+    return { elemento, destruir: cancelar };
+  },
+}));
+
 /**
  * Sessão falsa que conta registros e cancelamentos de ouvintes.
  * `ativos()` devolve quantos ouvintes continuam registrados.
@@ -72,7 +83,7 @@ describe('iniciarRoteador', () => {
   it.each([
     ['', 'pagina-lista-falsa'],
     ['#/', 'pagina-lista-falsa'],
-    ['#/novo', 'pagina-nao-encontrada'],
+    ['#/novo', 'pagina-novo-falsa'],
     ['#/chamado/abc', 'pagina-nao-encontrada'],
     ['#/qualquer-coisa', 'pagina-nao-encontrada'],
   ])(
@@ -139,14 +150,16 @@ describe('iniciarRoteador', () => {
       hashes.slice(1).forEach((hash) => navegar(roteador, hash));
 
       const ultimoHash = hashes[hashes.length - 1];
-      const terminouNaLista = ultimoHash === '#/';
-      const listasCriadas = hashes.filter((hash) => hash === '#/').length;
+      // Lista e novo (páginas falsas) se inscrevem na sessão; as demais não.
+      const seInscreve = (hash) => hash === '#/' || hash === '#/novo';
+      const terminouEmPaginaInscrita = seInscreve(ultimoHash);
+      const paginasInscritasCriadas = hashes.filter(seInscreve).length;
 
       // Sempre exatamente uma página na área principal.
       expect(areaPrincipal.children).toHaveLength(1);
-      // Cada lista criada se inscreveu 1 vez; só a atual (se for lista) continua inscrita.
-      expect(sessao.contagem.registros).toBe(listasCriadas);
-      expect(sessao.ativos()).toBe(terminouNaLista ? 1 : 0);
+      // Cada página criada se inscreveu 1 vez; só a atual (se assina) continua inscrita.
+      expect(sessao.contagem.registros).toBe(paginasInscritasCriadas);
+      expect(sessao.ativos()).toBe(terminouEmPaginaInscrita ? 1 : 0);
     },
   );
 });

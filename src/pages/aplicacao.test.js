@@ -139,8 +139,9 @@ describe('montarAplicacao', () => {
     'Property 18: navegação %s deixa só os ouvintes da casca e da página atual',
     (_nome, hashes) => {
       const { raiz, sessao } = montar(hashes[0]);
-      // Hoje as páginas não assinam a sessão: sobram só os ouvintes da casca.
+      // A lista não assina a sessão; a página de novo chamado assina 1 vez.
       const ouvintesDaCasca = contarOuvintesDaCasca();
+      const terminouEmNovo = hashes[hashes.length - 1] === '#/novo';
       const areaPrincipal = raiz.querySelector('main');
 
       hashes.slice(1).forEach((hash) => {
@@ -152,7 +153,7 @@ describe('montarAplicacao', () => {
       expect(raiz.querySelectorAll('main')).toHaveLength(1);
       expect(raiz.querySelector('main')).toBe(areaPrincipal);
       expect(areaPrincipal.children).toHaveLength(1);
-      expect(sessao.ativos()).toBe(ouvintesDaCasca);
+      expect(sessao.ativos()).toBe(ouvintesDaCasca + (terminouEmNovo ? 1 : 0));
     },
   );
 });
