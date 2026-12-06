@@ -409,43 +409,43 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - _Requirements: 17.9_
 
 - [ ] 4. PR 11: detalhe e ações de status (branch `feat/detalhe-chamado`)
-  - [~] 4.1 Lembrete: a autora cria a branch `feat/detalhe-chamado` a partir da `main` atualizada
+  - [x] 4.1 Lembrete: a autora cria a branch `feat/detalhe-chamado` a partir da `main` atualizada
     - Confirmar que o PR 10 foi mergeado por ela; então `git switch main`, `git pull` e `git switch -c feat/detalhe-chamado`; o agente não executa Git
     - Lembrar que a issue correspondente deve ir para "Doing"
     - _Requirements: 17.9_
 
-  - [~] 4.2 Criar `src/components/detalhe-chamado.js` com `criarDetalheChamado`
+  - [x] 4.2 Criar `src/components/detalhe-chamado.js` com `criarDetalheChamado`
     - Título, descrição (elemento com a classe `texto-multilinha`, sem `<br>`), categoria, badges de prioridade e status, solicitante, responsável (`"Sem responsável"` quando `null`), datas de criação e atualização com `formatarDataHora` (`"Data indisponível"` quando inválida) e "Comentários: N" (N = `comentarios.length`, 0 se não for lista)
     - Sem campo nem botão de comentar (comentários são da Spec C)
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.8, 12.9, 15.1_
 
-  - [~] 4.3 Criar `src/pages/pagina-detalhe.js` (leitura e exibição) e registrá-la no roteador
+  - [x] 4.3 Criar `src/pages/pagina-detalhe.js` (leitura e exibição) e registrá-la no roteador
     - `criarPaginaDetalhe(dependencias, id)`: ler `repositorio.buscarPorId(id)` uma vez em `try/catch`; `null` mostra "Chamado não encontrado."; erro mostra `<p role="alert">Não foi possível carregar o chamado. Tente novamente.</p>`; nos dois casos sem dados e sem ações; link para `#/` em qualquer resultado
     - Regiões `regiaoDetalhe`, `regiaoAcoes` e `regiaoAvisos`; as ações entram na tarefa 4.7
     - Em `src/pages/roteador.js`, a rota `detalhe` passa a criar a página com o id decodificado
     - Acrescentar em `src/styles/paginas.css` os estilos do detalhe
     - _Requirements: 12.1, 12.5, 12.6, 12.7, 1.3_
 
-  - [~] 4.4 Escrever testes do detalhe e da página em `src/components/detalhe-chamado.test.js` e `src/pages/pagina-detalhe.test.js`
+  - [x] 4.4 Escrever testes do detalhe e da página em `src/components/detalhe-chamado.test.js` e `src/pages/pagina-detalhe.test.js`
     - **Property 5: Texto de usuário é sempre literal** (parte do detalhe): `it.each` com as cargas fixas em título e descrição, sem elementos criados, classe `texto-multilinha` na descrição
     - **Property 3** (parte do detalhe): data de criação e de atualização formatadas, e `"Data indisponível"` com data inválida mantendo os demais campos
     - Exemplos: responsável `null`, contagem de comentários e ausência de campo ou botão de comentar, `buscarPorId` devolve `null`, `buscarPorId` lança erro em `role="alert"`, link para a lista nos três resultados
     - **Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 15.3**
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 17.2, 17.4_
 
-  - [~] 4.5 Ponto de commit: `feat: cria página de detalhe`
+  - [x] 4.5 Ponto de commit: `feat: cria página de detalhe`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/components/detalhe-chamado.js`, `src/pages/pagina-detalhe.js`, `src/pages/roteador.js`, `src/styles/paginas.css` e os testes `*.test.js` correspondentes (se escritos)
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 12.1, 12.5_
 
-  - [~] 4.6 Criar `src/components/acoes-status.js` com `ACOES_DE_STATUS`, `definirAcoesVisiveis` e `criarAcoesStatus`
+  - [x] 4.6 Criar `src/components/acoes-status.js` com `ACOES_DE_STATUS`, `definirAcoesVisiveis` e `criarAcoesStatus`
     - Tabela `ACOES_DE_STATUS` conforme o design: Assumir (`Acao.ASSUMIR`, Aberto, `assumirChamado`), Avançar status (`Acao.MUDAR_STATUS`, Em andamento, `mudarStatus` para Resolvido), Reabrir (`Acao.MUDAR_STATUS`, Resolvido, `reabrirChamado`) e Fechar (`Acao.FECHAR`, Resolvido, `mudarStatus` para Fechado)
     - `definirAcoesVisiveis(status, podeExecutar)`: status igual a `statusExigido` e `podeExecutar(acaoDePermissao)`, sem regra de permissão própria; Fechado ou desconhecido devolve lista vazia
     - `criarAcoesStatus({ chamado, podeExecutar, aoAcionar })`: `<button type="button" data-acao="<id>">` por ação visível e, para Fechado, a mensagem "Um chamado Fechado é definitivo e não pode mais ser alterado."; não chama o domínio
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.12_
 
-  - [~] 4.7 Ligar as ações em `src/pages/pagina-detalhe.js`
+  - [x] 4.7 Ligar as ações em `src/pages/pagina-detalhe.js`
     - `aoAcionar(descritor)`: limpar `regiaoAvisos`; ler `obterDataAtual()` uma vez por clique; chamar `descritor.executar(chamadoAtual, usuarioAtual, perfilAtual, dataAtual)` uma vez
     - `sucesso: false`: um único `<p role="alert">` com o `motivo` do domínio, sem chamar `atualizar`
     - `sucesso: true`: `chamadoAtual = repositorio.atualizar(resultado.chamado)` em `try/catch`; erro mostra "Não foi possível gravar a alteração do chamado. Tente novamente." em `role="alert"` e mantém os valores; sucesso redesenha `regiaoDetalhe` e `regiaoAcoes`, sem nenhum `role="alert"` restante
@@ -453,29 +453,29 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Em `src/styles/componentes.css`, estilos dos botões de ação
     - _Requirements: 13.7, 13.8, 13.9, 13.10, 13.11, 13.13, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.9_
 
-  - [~] 4.8 Escrever teste parametrizado da Property 14 em `src/components/acoes-status.test.js`
+  - [x] 4.8 Escrever teste parametrizado da Property 14 em `src/components/acoes-status.test.js`
     - **Property 14: Ações visíveis dependem só do status e de `podeExecutar`**
     - `it.each` cruzando `Object.values(Status)` (mais um status desconhecido) com os 4 usuários de `LISTA_DE_USUARIOS`: Assumir só em Aberto, Avançar status só em Em andamento, Reabrir e Fechar só em Resolvido, nenhuma em Fechado (com a mensagem de chamado definitivo); botão ausente quando `podeExecutar` devolve falso; com `podeExecutar` que só libera `Acao.FECHAR`, só Fechar aparece em Resolvido
     - **Validates: Requirements 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.12**
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.12, 17.2_
 
-  - [~] 4.9 Escrever teste parametrizado da Property 15 em `src/pages/pagina-detalhe.test.js`
+  - [x] 4.9 Escrever teste parametrizado da Property 15 em `src/pages/pagina-detalhe.test.js`
     - **Property 15: Cada botão chama a função de domínio certa uma vez e grava o resultado**
     - `it.each` com as 4 ações (status de partida correspondente, Atendente, data fixa): `obterDataAtual` 1 vez, função de domínio da tabela 1 vez com os argumentos corretos (espiões com `vi.fn` envolvendo o domínio), `atualizar` 1 vez com o Chamado devolvido, tela mostra novo status, responsável e data de atualização, nenhum `role="alert"`, e a lista aberta depois mostra o mesmo status e responsável
     - **Validates: Requirements 13.7, 13.8, 13.9, 13.10, 13.13, 14.1, 14.2, 14.7, 14.8**
     - _Requirements: 13.7, 13.8, 13.9, 13.10, 13.13, 14.1, 14.2, 14.7, 14.8, 17.2, 17.5_
 
-  - [~] 4.10 Escrever teste parametrizado da Property 16 em `src/pages/pagina-detalhe.test.js`
+  - [x] 4.10 Escrever teste parametrizado da Property 16 em `src/pages/pagina-detalhe.test.js`
     - **Property 16: Recusa do domínio ou falha de gravação não altera nada e mantém os botões**
     - `it.each` com cenários fixos (Avançar status em Em andamento sem comentários, que exibe o motivo real do domínio, comportamento esperado até a Spec C; recusa simulada com motivo conhecido; `atualizar` que lança erro): exatamente um `role="alert"` com o motivo caractere por caractere ou a mensagem de gravação, `atualizar` não chamado quando o domínio recusa, status, responsável e data de atualização inalterados na tela e no repositório, botões ainda disponíveis
     - **Validates: Requirements 14.3, 14.4, 14.5, 14.6, 14.9**
     - _Requirements: 14.3, 14.4, 14.5, 14.6, 14.9, 17.2_
 
-  - [~] 4.11 Escrever testes de exemplo das ações e da troca de usuário
+  - [x] 4.11 Escrever testes de exemplo das ações e da troca de usuário
     - Em `src/components/acoes-status.test.js` e `src/pages/pagina-detalhe.test.js`: clicar chama `aoAcionar` com o descritor certo sem chamar o domínio, mensagem de Fechado, troca de usuário (Atendente para Solicitante e o inverso) atualiza só os botões e limpa avisos, `destruir` cancela a assinatura
     - _Requirements: 13.5, 13.11, 13.12, 17.1_
 
-  - [~] 4.12 Estender o teste da Property 18 e da Property 17 para todas as rotas
+  - [x] 4.12 Estender o teste da Property 18 e da Property 17 para todas as rotas
     - Em `src/pages/roteador.test.js` e `src/pages/aplicacao.test.js`
     - **Property 18: Trocar de página cancela as inscrições da página anterior**
     - `it.each` com navegações fixas (lista para detalhe, detalhe para lista, detalhe para novo, novo para rota inválida): ouvintes de `aoMudarUsuario` igual ao da casca mais o da página atual, trocar de usuário não atualiza páginas removidas, `#app` com uma casca e um `<main>` com exatamente um filho de página
@@ -483,13 +483,13 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - **Validates: Requirements 1.4, 2.4, 2.6, 2.7, 13.11**
     - _Requirements: 1.4, 2.4, 2.6, 2.7, 13.11, 17.2_
 
-  - [~] 4.13 Ponto de commit: `feat: adiciona ações de status`
+  - [x] 4.13 Ponto de commit: `feat: adiciona ações de status`
     - Rodar `npm run format && npm run lint && npm test`
     - Arquivos que entram: `src/components/acoes-status.js`, `src/pages/pagina-detalhe.js`, `src/styles/componentes.css` e os testes `*.test.js` das tarefas 4.8 a 4.12 (se escritos)
     - Parar e avisar a autora para commitar; o agente não executa Git
     - _Requirements: 13.7, 14.1_
 
-  - [~] 4.14 Verificação manual dos critérios sem teste automático (feita pela autora no navegador, com `npm run dev` rodado por ela)
+  - [x] 4.14 Verificação manual dos critérios sem teste automático (feita pela autora no navegador, com `npm run dev` rodado por ela)
     - Contraste (16.2): conferir no inspetor do navegador os pares da tabela de contraste do design (texto, links, botões, cabeçalho, erro, borda de campo, os 8 badges); se algum ficar abaixo de 4,5:1 (texto) ou 3:1 (bordas e foco), ajustar o token em `src/styles/tokens.css`
     - Teclado (16.3, 16.7): percorrer `#/`, `#/novo`, um detalhe e uma rota inválida só com Tab, Shift+Tab, Enter e Espaço; confirmar ordem visual de leitura, ausência de armadilha de foco e indicador de foco visível com contorno de ao menos 2 px
     - Estados (16.9): conferir que erro de validação, alerta de recusa e mensagem de Fechado aparecem em texto, e que nenhum controle fica só desabilitado sem texto
