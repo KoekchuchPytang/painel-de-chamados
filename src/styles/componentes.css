@@ -90,22 +90,41 @@
 
 /* ---------- Detalhe do chamado ---------- */
 .detalhe-chamado {
+  display: grid;
+  gap: var(--espaco-2);
   padding: var(--espaco-3);
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda-card);
   border-radius: var(--raio-borda);
 }
 .detalhe-titulo {
-  margin-top: 0;
+  margin: 0;
   overflow-wrap: anywhere;
 }
 .detalhe-linha {
-  margin: 0 0 var(--espaco-1);
+  margin: 0;
   overflow-wrap: anywhere;
 }
 .detalhe-rotulo {
   color: var(--cor-texto-secundario);
+  font-weight: 600;
 }
+
+/* ---------- Botões de ação de status ---------- */
+.acoes-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.acoes-status button {
+  cursor: pointer;
+}
+.acoes-status__fechado {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
 /* ---------- Contador e mensagens ---------- */
 .contador {
   color: var(--cor-texto-secundario);

@@ -27,13 +27,14 @@ vi.mock('./pagina-novo.js', () => ({
 }));
 
 // A página de detalhe falsa mostra o id recebido do roteador no texto.
-// Ela não se inscreve na sessão (a real também não).
+// Ela se inscreve na sessão, como a real faz quando há chamado exibido.
 vi.mock('./pagina-detalhe.js', () => ({
-  criarPaginaDetalhe: (_dependencias, id) => {
+  criarPaginaDetalhe: ({ sessao }, id) => {
     const elemento = document.createElement('section');
     elemento.className = 'pagina-detalhe-falsa';
     elemento.textContent = id;
-    return { elemento, destruir: () => {} };
+    const cancelar = sessao.aoMudarUsuario(() => {});
+    return { elemento, destruir: cancelar };
   },
 }));
 
@@ -167,8 +168,9 @@ describe('iniciarRoteador', () => {
       hashes.slice(1).forEach((hash) => navegar(roteador, hash));
 
       const ultimoHash = hashes[hashes.length - 1];
-      // Lista e novo (páginas falsas) se inscrevem na sessão; as demais não.
-      const seInscreve = (hash) => hash === '#/' || hash === '#/novo';
+      // Lista, novo e detalhe (páginas falsas) se inscrevem na sessão; "não encontrada" não.
+      const seInscreve = (hash) =>
+        hash === '#/' || hash === '#/novo' || hash.startsWith('#/chamado/');
       const terminouEmPaginaInscrita = seInscreve(ultimoHash);
       const paginasInscritasCriadas = hashes.filter(seInscreve).length;
 

@@ -71,24 +71,7 @@ main {
   gap: var(--espaco-3);
 }
 
-/* Detalhe do chamado: linhas de informação com rótulo em destaque */
-.detalhe-chamado {
-  display: grid;
-  gap: var(--espaco-2);
-}
-
-.detalhe-titulo {
-  margin: 0;
-}
-
-.detalhe-linha {
-  margin: 0;
-}
-
-.detalhe-rotulo {
-  font-weight: 600;
-}
-
+/* Regiões da página de detalhe (os estilos do detalhe ficam em componentes.css) */
 .regiao-detalhe,
 .regiao-avisos {
   display: grid;
