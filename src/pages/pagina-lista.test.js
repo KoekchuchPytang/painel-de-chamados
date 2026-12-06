@@ -89,7 +89,11 @@ describe('criarPaginaLista', () => {
     };
     const { elemento } = criarPaginaLista({ repositorio, sessao });
 
-    expect(elemento.querySelector('[role="alert"]')).not.toBeNull();
+    const alerta = elemento.querySelector('[role="alert"]');
+    expect(alerta).not.toBeNull();
+    expect(alerta.textContent).toBe(
+      'Não foi possível carregar os chamados. Tente novamente.',
+    );
     expect(elemento.querySelectorAll('.card')).toHaveLength(0);
     expect(elemento.querySelector('.mensagem-vazia')).toBeNull();
     expect(elemento.querySelector('.contador')).toBeNull();
