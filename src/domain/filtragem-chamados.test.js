@@ -45,7 +45,206 @@ function ids(chamados) {
   return chamados.map((chamado) => chamado.id);
 }
 
+// Lista fixa maior, que cobre os 4 status, as 5 categorias e as 4 prioridades.
+// Os títulos têm a palavra "rede" em alguns chamados para testar a busca.
+function criarListaCompleta() {
+  const linhas = [
+    ['l1', 'Hardware', 'Baixa', 'Aberto', 'Rede lenta no setor'],
+    ['l2', 'Hardware', 'Alta', 'Aberto', 'Monitor sem imagem'],
+    ['l3', 'Software', 'Alta', 'Em andamento', 'Erro ao abrir planilha'],
+    ['l4', 'Software', 'Média', 'Aberto', 'Rede corporativa instável'],
+    ['l5', 'Rede', 'Crítica', 'Em andamento', 'Rede fora do ar'],
+    ['l6', 'Rede', 'Baixa', 'Resolvido', 'Cabo de rede solto'],
+    ['l7', 'Acesso', 'Média', 'Aberto', 'Senha expirada'],
+    ['l8', 'Acesso', 'Alta', 'Fechado', 'Acesso à rede VPN'],
+    ['l9', 'Outros', 'Baixa', 'Fechado', 'Pedido de cadeira'],
+    ['l10', 'Outros', 'Crítica', 'Resolvido', 'Queda de energia'],
+    ['l11', 'Hardware', 'Alta', 'Em andamento', 'Impressora travando'],
+    ['l12', 'Software', 'Alta', 'Aberto', 'Atualização da rede interna'],
+  ];
+  return linhas.map(([id, categoria, prioridade, status, titulo]) =>
+    criarChamadoDeTeste({ id, categoria, prioridade, status, titulo }),
+  );
+}
+
+// Devolve todas as ordens possíveis de uma lista de chaves (ex.: [a, b] vira
+// [[a, b], [b, a]]). É determinístico: não há sorteio.
+function permutacoes(chaves) {
+  if (chaves.length <= 1) return [chaves];
+  return chaves.flatMap((chave, indice) => {
+    const restantes = chaves.filter((_, i) => i !== indice);
+    return permutacoes(restantes).map((resto) => [chave, ...resto]);
+  });
+}
+
+// Aplica os filtros um de cada vez, na ordem das chaves informada.
+function aplicarEmSequencia(lista, filtros, ordemDasChaves) {
+  return ordemDasChaves.reduce(
+    (atual, chave) => filtrarChamados(atual, { [chave]: filtros[chave] }),
+    lista,
+  );
+}
+
+// Interseção calculada "por fora": só entra quem aparece no resultado de
+// cada filtro aplicado sozinho. Mantém a ordem da lista original.
+function intersecaoDosFiltrosIndividuais(lista, filtros) {
+  const resultados = Object.keys(filtros).map((chave) =>
+    ids(filtrarChamados(lista, { [chave]: filtros[chave] })),
+  );
+  return ids(lista).filter((id) =>
+    resultados.every((resultado) => resultado.includes(id)),
+  );
+}
+
+// Combinações fixas de filtros. As colunas são: nome, filtros, ids esperados
+// só com os filtros e ids esperados com os filtros mais a busca "rede".
+const COMBINACOES_DE_FILTROS = [
+  [
+    'só status',
+    { status: 'Aberto' },
+    ['l1', 'l2', 'l4', 'l7', 'l12'],
+    ['l1', 'l4', 'l12'],
+  ],
+  ['só categoria', { categoria: 'Hardware' }, ['l1', 'l2', 'l11'], ['l1']],
+  [
+    'só prioridade',
+    { prioridade: 'Alta' },
+    ['l2', 'l3', 'l8', 'l11', 'l12'],
+    ['l8', 'l12'],
+  ],
+  [
+    'status e categoria',
+    { status: 'Aberto', categoria: 'Hardware' },
+    ['l1', 'l2'],
+    ['l1'],
+  ],
+  [
+    'status e prioridade',
+    { status: 'Aberto', prioridade: 'Alta' },
+    ['l2', 'l12'],
+    ['l12'],
+  ],
+  [
+    'categoria e prioridade',
+    { categoria: 'Hardware', prioridade: 'Alta' },
+    ['l2', 'l11'],
+    [],
+  ],
+  [
+    'os três (resultado com um chamado)',
+    { status: 'Aberto', categoria: 'Hardware', prioridade: 'Alta' },
+    ['l2'],
+    [],
+  ],
+  [
+    'os três (outro resultado)',
+    { status: 'Em andamento', categoria: 'Software', prioridade: 'Alta' },
+    ['l3'],
+    [],
+  ],
+  ['par sem interseção', { status: 'Fechado', categoria: 'Hardware' }, [], []],
+];
+
 describe('filtrarChamados', () => {
+  describe('Property 7: filtros combinados', () => {
+    it.each(COMBINACOES_DE_FILTROS)(
+      'com %s devolve a interseção dos filtros individuais, na ordem recebida',
+      (_nome, filtros, idsEsperados) => {
+        const lista = criarListaCompleta();
+        const resultado = ids(filtrarChamados(lista, filtros));
+        expect(resultado).toEqual(idsEsperados);
+        expect(resultado).toEqual(
+          intersecaoDosFiltrosIndividuais(lista, filtros),
+        );
+      },
+    );
+
+    it.each(COMBINACOES_DE_FILTROS)(
+      'com %s, aplicar os filtros em sequência em qualquer ordem dá o mesmo resultado',
+      (_nome, filtros, idsEsperados) => {
+        const lista = criarListaCompleta();
+        const resultados = permutacoes(Object.keys(filtros)).map((ordem) =>
+          ids(aplicarEmSequencia(lista, filtros, ordem)),
+        );
+        // Cada ordem deve dar o resultado da aplicação conjunta.
+        expect(resultados).toEqual(resultados.map(() => idsEsperados));
+      },
+    );
+
+    it.each(COMBINACOES_DE_FILTROS)(
+      'com %s e busca, devolve a interseção dos filtros com a busca, em qualquer ordem',
+      (_nome, filtros, _idsSoFiltros, idsComBusca) => {
+        const lista = criarListaCompleta();
+        const termo = '  REDE ';
+        const soFiltros = ids(filtrarChamados(lista, filtros));
+        const soBusca = ids(filtrarChamados(lista, {}, termo));
+        const interseccao = ids(lista).filter(
+          (id) => soFiltros.includes(id) && soBusca.includes(id),
+        );
+
+        // Tudo junto, filtros primeiro e busca depois, e busca primeiro.
+        const junto = ids(filtrarChamados(lista, filtros, termo));
+        const filtrosDepoisBusca = ids(
+          filtrarChamados(filtrarChamados(lista, filtros), {}, termo),
+        );
+        const buscaDepoisFiltros = ids(
+          filtrarChamados(filtrarChamados(lista, {}, termo), filtros),
+        );
+
+        expect(junto).toEqual(idsComBusca);
+        expect(junto).toEqual(interseccao);
+        expect(filtrosDepoisBusca).toEqual(idsComBusca);
+        expect(buscaDepoisFiltros).toEqual(idsComBusca);
+      },
+    );
+  });
+
+  describe('Property 8: filtro ou busca inativos não excluem ninguém', () => {
+    // Listas fixas de entradas inativas. O cruzamento é montado aqui fora,
+    // para o it.each receber um caso por combinação (sem laço dentro do it).
+    const FILTROS_INATIVOS = [
+      ['FILTROS_VAZIOS', FILTROS_VAZIOS],
+      ['undefined', undefined],
+      ['{}', {}],
+      ['status inexistente', { status: 'Inexistente' }],
+      ['categoria vazia', { categoria: '' }],
+      ['prioridade nula', { prioridade: null }],
+    ];
+    const TERMOS_INATIVOS = [
+      ['vazio', ''],
+      ['só espaços', '   '],
+      ['tabulação', '\t'],
+      ['undefined', undefined],
+    ];
+    const COMBINACOES_INATIVAS = FILTROS_INATIVOS.flatMap(
+      ([nomeFiltros, filtros]) =>
+        TERMOS_INATIVOS.map(([nomeTermo, termo]) => [
+          nomeFiltros,
+          filtros,
+          nomeTermo,
+          termo,
+        ]),
+    );
+
+    it.each(COMBINACOES_INATIVAS)(
+      'filtros %s e termo %s devolvem todos, na mesma ordem, em lista nova',
+      (_nomeFiltros, filtros, _nomeTermo, termo) => {
+        const lista = criarListaCompleta();
+        const resultado = filtrarChamados(lista, filtros, termo);
+
+        expect(ids(resultado)).toEqual(ids(lista));
+        expect(resultado).not.toBe(lista);
+      },
+    );
+
+    it.each(COMBINACOES_INATIVAS)(
+      'filtros %s e termo %s em lista vazia devolvem lista vazia',
+      (_nomeFiltros, filtros, _nomeTermo, termo) => {
+        expect(filtrarChamados([], filtros, termo)).toEqual([]);
+      },
+    );
+  });
+
   describe('um filtro por vez', () => {
     it.each([
       ['status Aberto', { status: 'Aberto' }, ['c1', 'c5']],
@@ -304,4 +503,102 @@ describe('filtrarChamados', () => {
       });
     });
   });
+});
+
+// Property 11: filtrarChamados é pura (não altera a entrada, devolve lista nova
+// e dá o mesmo resultado em chamadas repetidas).
+
+// Congela o objeto e tudo que há dentro dele. Em módulo ES (modo estrito),
+// qualquer tentativa de alterar um objeto congelado lança erro.
+function congelarProfundo(valor) {
+  if (valor !== null && typeof valor === 'object' && !Object.isFrozen(valor)) {
+    Object.freeze(valor);
+    // Date guarda o tempo internamente: congelar o objeto não impede setTime,
+    // por isso a cópia estruturada abaixo também é comparada.
+    Object.values(valor).forEach(congelarProfundo);
+  }
+  return valor;
+}
+
+// Casos fixos: [descrição, função que monta a lista, filtros, termo de busca].
+const casosDePurezaDaFiltragem = [
+  [
+    'filtros e busca ativos',
+    () => [
+      criarChamadoDeTeste({
+        id: 'p1',
+        titulo: 'Rede caiu',
+        categoria: 'Rede',
+        prioridade: 'Alta',
+        status: 'Aberto',
+      }),
+      criarChamadoDeTeste({
+        id: 'p2',
+        titulo: 'Rede lenta',
+        categoria: 'Rede',
+        prioridade: 'Baixa',
+        status: 'Aberto',
+      }),
+      criarChamadoDeTeste({
+        id: 'p3',
+        titulo: 'Impressora',
+        categoria: 'Hardware',
+        prioridade: 'Alta',
+        status: 'Em andamento',
+      }),
+    ],
+    { status: 'Aberto', categoria: 'Rede', prioridade: 'Alta' },
+    'REDE',
+  ],
+  [
+    'sem filtros e sem busca',
+    () => [
+      criarChamadoDeTeste({ id: 'p1' }),
+      criarChamadoDeTeste({ id: 'p2', categoria: 'Software' }),
+    ],
+    { status: '', categoria: '', prioridade: '' },
+    '',
+  ],
+  ['lista vazia', () => [], { status: 'Aberto' }, 'qualquer'],
+];
+
+describe('filtrarChamados é pura (Property 11)', () => {
+  it.each(casosDePurezaDaFiltragem)(
+    'não altera lista, chamados nem filtros: %s',
+    (_descricao, montarLista, filtros, termo) => {
+      const lista = montarLista();
+      // Cópias profundas tiradas ANTES da chamada.
+      const listaAntes = structuredClone(lista);
+      const filtrosAntes = structuredClone(filtros);
+
+      // Entrada congelada: se a função tentar alterar algo, o teste quebra.
+      congelarProfundo(lista);
+      congelarProfundo(filtros);
+      filtrarChamados(lista, filtros, termo);
+
+      expect(lista).toEqual(listaAntes);
+      expect(filtros).toEqual(filtrosAntes);
+    },
+  );
+
+  it.each(casosDePurezaDaFiltragem)(
+    'devolve uma lista diferente por identidade: %s',
+    (_descricao, montarLista, filtros, termo) => {
+      const lista = montarLista();
+      const resultado = filtrarChamados(lista, filtros, termo);
+      expect(resultado).not.toBe(lista);
+    },
+  );
+
+  it.each(casosDePurezaDaFiltragem)(
+    'duas chamadas com as mesmas entradas dão resultados iguais: %s',
+    (_descricao, montarLista, filtros, termo) => {
+      const lista = montarLista();
+      const primeiro = filtrarChamados(lista, filtros, termo);
+      const segundo = filtrarChamados(lista, filtros, termo);
+      expect(segundo).toEqual(primeiro);
+      // Cada chamada devolve uma lista própria.
+      expect(segundo).not.toBe(primeiro);
+    },
+  );
 });

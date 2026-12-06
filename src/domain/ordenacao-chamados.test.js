@@ -414,3 +414,77 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
     expect(ids(duas)).toEqual(ids(uma));
   });
 });
+
+// Property 11: ordenarChamados é pura (não altera a entrada, devolve lista nova
+// e dá o mesmo resultado em chamadas repetidas).
+
+// Congela o objeto e tudo que há dentro dele. Em módulo ES (modo estrito),
+// qualquer tentativa de alterar um objeto congelado lança erro.
+function congelarProfundo(valor) {
+  if (valor !== null && typeof valor === 'object' && !Object.isFrozen(valor)) {
+    Object.freeze(valor);
+    Object.values(valor).forEach(congelarProfundo);
+  }
+  return valor;
+}
+
+// Casos fixos: [descrição, função que monta a lista, ordenação].
+// A lista começa fora de ordem, então ordenar de verdade mudaria a posição dos itens.
+const casosDePurezaDaOrdenacao = [
+  [
+    'mais antigo primeiro',
+    () => [
+      chamado('o1', 'Baixa', '2025-03-03T10:00:00Z'),
+      chamado('o2', 'Crítica', '2025-03-02T10:00:00Z'),
+      chamado('o3', 'Crítica', '2025-03-01T10:00:00Z'),
+    ],
+    ANTIGO,
+  ],
+  [
+    'mais recente primeiro',
+    () => [
+      chamado('o1', 'Média', '2025-03-01T10:00:00Z'),
+      chamado('o2', 'Alta', '2025-03-02T10:00:00Z'),
+      chamado('o3', 'Alta', '2025-03-03T10:00:00Z'),
+    ],
+    RECENTE,
+  ],
+  ['lista vazia', () => [], ANTIGO],
+];
+
+describe('ordenarChamados é pura (Property 11)', () => {
+  it.each(casosDePurezaDaOrdenacao)(
+    'não altera a lista nem os chamados: %s',
+    (_descricao, montarLista, ordenacao) => {
+      const lista = montarLista();
+      // Cópia profunda tirada ANTES da chamada.
+      const listaAntes = structuredClone(lista);
+
+      // Entrada congelada: sort direto na lista recebida lançaria erro.
+      congelarProfundo(lista);
+      ordenarChamados(lista, ordenacao);
+
+      expect(lista).toEqual(listaAntes);
+    },
+  );
+
+  it.each(casosDePurezaDaOrdenacao)(
+    'devolve uma lista diferente por identidade: %s',
+    (_descricao, montarLista, ordenacao) => {
+      const lista = montarLista();
+      const resultado = ordenarChamados(lista, ordenacao);
+      expect(resultado).not.toBe(lista);
+    },
+  );
+
+  it.each(casosDePurezaDaOrdenacao)(
+    'duas chamadas com as mesmas entradas dão resultados iguais: %s',
+    (_descricao, montarLista, ordenacao) => {
+      const lista = montarLista();
+      const primeiro = ordenarChamados(lista, ordenacao);
+      const segundo = ordenarChamados(lista, ordenacao);
+      expect(segundo).toEqual(primeiro);
+      expect(segundo).not.toBe(primeiro);
+    },
+  );
+});
