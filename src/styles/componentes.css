@@ -1,0 +1,114 @@
+/*
+ * Componentes: badges, card, lista, contador e mensagens.
+ */
+
+/* ---------- Badges ---------- */
+/* O texto do valor aparece dentro do badge, então a cor não é o único sinal. */
+.badge {
+  display: inline-block;
+  padding: 0 var(--espaco-2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Status */
+.badge-status-aberto {
+  color: var(--badge-aberto-texto);
+  background: var(--badge-aberto-fundo);
+}
+
+.badge-status-em-andamento {
+  color: var(--badge-em-andamento-texto);
+  background: var(--badge-em-andamento-fundo);
+}
+
+.badge-status-resolvido {
+  color: var(--badge-resolvido-texto);
+  background: var(--badge-resolvido-fundo);
+}
+
+.badge-status-fechado {
+  color: var(--badge-fechado-texto);
+  background: var(--badge-fechado-fundo);
+}
+
+/* Prioridade */
+.badge-prioridade-baixa {
+  color: var(--badge-baixa-texto);
+  background: var(--badge-baixa-fundo);
+}
+
+.badge-prioridade-media {
+  color: var(--badge-media-texto);
+  background: var(--badge-media-fundo);
+}
+
+.badge-prioridade-alta {
+  color: var(--badge-alta-texto);
+  background: var(--badge-alta-fundo);
+}
+
+.badge-prioridade-critica {
+  color: var(--badge-critica-texto);
+  background: var(--badge-critica-fundo);
+}
+
+/* ---------- Lista e card ---------- */
+.lista-chamados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.lista-item {
+  margin: 0;
+}
+
+.card {
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-card);
+  border-radius: var(--raio-borda);
+}
+
+.card-titulo {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.card-linha {
+  margin: 0 0 var(--espaco-1);
+  overflow-wrap: anywhere;
+}
+
+.card-rotulo {
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Contador e mensagens ---------- */
+.contador {
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+}
+
+.mensagem-vazia {
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px dashed var(--cor-borda-campo);
+  border-radius: var(--raio-borda);
+}
+
+/* Mensagens de erro: texto vermelho; a mensagem em texto também indica o erro */
+.erro-campo,
+[role='alert'] {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+/* Campo com erro de validação: borda vermelha além da mensagem */
+[aria-invalid='true'] {
+  border: 2px solid var(--cor-erro);
+}

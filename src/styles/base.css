@@ -1,0 +1,90 @@
+/*
+ * Base: reset leve, tipografia, links, formulários e foco do teclado.
+ */
+
+/* Reset leve: tamanho de caixa previsível e sem margens soltas */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--espaco-2);
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 var(--espaco-2);
+}
+
+/* Links: sublinhados, para não depender só da cor */
+a {
+  color: var(--cor-primaria);
+  text-decoration: underline;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Formulários */
+label {
+  display: block;
+  margin-bottom: var(--espaco-1);
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  padding: var(--espaco-2);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-borda);
+}
+
+textarea {
+  width: 100%;
+  min-height: 6rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--cor-primaria-texto);
+  background: var(--cor-primaria);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-primaria);
+  border-radius: var(--raio-borda);
+  cursor: pointer;
+}
+
+/* Foco visível: contorno de 3px, nunca removido sem substituto */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* Texto escrito pelo usuário que pode ter várias linhas */
+.texto-multilinha {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

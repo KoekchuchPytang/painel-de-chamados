@@ -1,0 +1,71 @@
+/*
+ * Páginas: casca da aplicação (cabeçalho e área principal) e páginas.
+ */
+
+.casca {
+  min-height: 100vh;
+}
+
+/* Cabeçalho escuro: texto claro e foco amarelo */
+.cabecalho {
+  --cor-foco: var(--cor-foco-cabecalho);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3);
+  color: var(--cor-cabecalho-texto);
+  background: var(--cor-cabecalho);
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.cabecalho a {
+  color: var(--cor-cabecalho-texto);
+}
+
+.cabecalho nav {
+  display: flex;
+  gap: var(--espaco-3);
+}
+
+/* Seletor de usuário: rótulo ao lado do campo */
+.seletor-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.seletor-usuario label {
+  margin: 0;
+}
+
+/* Mensagem de perfil ocupa a linha inteira abaixo dos controles */
+.mensagem-perfil {
+  flex-basis: 100%;
+}
+
+.mensagem-perfil p {
+  margin: 0;
+}
+
+/* Área principal centralizada */
+main {
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: var(--espaco-4) var(--espaco-3);
+}
+
+.pagina-lista,
+.pagina-nao-encontrada {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.resultados {
+  display: grid;
+  gap: var(--espaco-3);
+}
