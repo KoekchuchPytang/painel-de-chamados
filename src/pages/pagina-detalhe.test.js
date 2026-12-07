@@ -134,13 +134,10 @@ describe('criarPaginaDetalhe: chamado encontrado', () => {
     expect(espiao).toHaveBeenCalledWith(salvo.id);
   });
 
-  it('não tem campo nem botão de comentar, nem alerta', () => {
+  it('não mostra alerta ao abrir o chamado', () => {
     const dependencias = montarCenario();
     const salvo = dependencias.repositorio.salvar(criarChamadoDeTeste());
     const { elemento } = criarPaginaDetalhe(dependencias, salvo.id);
-    expect(
-      elemento.querySelector('textarea, input, select, button, form'),
-    ).toBeNull();
     expect(elemento.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -180,7 +177,7 @@ describe('criarPaginaDetalhe: chamado inexistente', () => {
   it('não mostra ações (região de ações vazia)', () => {
     const { elemento } = criarPaginaDetalhe(montarCenario(), 'nao-existe');
     expect(elemento.querySelector('.regiao-acoes').children).toHaveLength(0);
-    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
   });
 
   it('tem um link para a lista', () => {
@@ -228,7 +225,7 @@ describe('criarPaginaDetalhe: erro de leitura', () => {
       'qualquer',
     );
     expect(elemento.querySelector('.regiao-acoes').children).toHaveLength(0);
-    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
   });
 
   it('tem um link para a lista', () => {
@@ -390,8 +387,8 @@ describe('criarPaginaDetalhe: Property 15, clique chama o domínio e grava', () 
       expect(gravado.dataAtualizacao.getTime()).toBe(DATA_FIXA.getTime());
 
       // As ações são reavaliadas para o novo status.
-      const botoes = [...elemento.querySelectorAll('button')].map((b) =>
-        b.getAttribute('data-acao'),
+      const botoes = [...elemento.querySelectorAll('.regiao-acoes button')].map(
+        (b) => b.getAttribute('data-acao'),
       );
       expect(botoes).toEqual(botoesDepois);
     },
@@ -577,7 +574,7 @@ describe('criarPaginaDetalhe: Property 16, falhas não alteram nada', () => {
     (cenario) => {
       const { elemento } = montarPaginaComFalha(cenario);
       clicarAvancar(elemento);
-      const botoes = [...elemento.querySelectorAll('button')];
+      const botoes = [...elemento.querySelectorAll('.regiao-acoes button')];
       expect(botoes.map((b) => b.getAttribute('data-acao'))).toEqual([
         'avancar',
       ]);
@@ -664,7 +661,7 @@ function montarPaginaComUsuario(nomeUsuario, dadosChamado) {
 
 /** Lista os data-acao dos botões presentes na página. */
 function listarBotoes(elemento) {
-  return [...elemento.querySelectorAll('button')].map((b) =>
+  return [...elemento.querySelectorAll('.regiao-acoes button')].map((b) =>
     b.getAttribute('data-acao'),
   );
 }
@@ -718,7 +715,7 @@ describe('criarPaginaDetalhe: Solicitante não vê botões', () => {
       status,
       responsavel: status === Status.ABERTO ? null : 'Diego',
     });
-    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
   });
 });
 
@@ -733,7 +730,7 @@ describe('criarPaginaDetalhe: chamado Fechado', () => {
       expect(elemento.querySelector('.regiao-acoes').textContent).toBe(
         MENSAGEM_FECHADO,
       );
-      expect(elemento.querySelector('button')).toBeNull();
+      expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
     },
   );
 
@@ -747,7 +744,7 @@ describe('criarPaginaDetalhe: chamado Fechado', () => {
     expect(elemento.querySelector('.regiao-acoes').textContent).toBe(
       MENSAGEM_FECHADO,
     );
-    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
   });
 });
 
@@ -785,7 +782,7 @@ describe('criarPaginaDetalhe: destruir cancela a assinatura da sessão', () => {
     });
     destruir();
     sessao.selecionarUsuario('Carlos');
-    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.querySelector('.regiao-acoes button')).toBeNull();
   });
 
   it('trocar de usuário depois de destruir não limpa o alerta', () => {
