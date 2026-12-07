@@ -1,0 +1,54 @@
+# Uso de IA no projeto
+
+## Ferramentas e forma de trabalho
+
+- **Kiro** (modo supervisionado) para escrever especificações e código. Eu revisava as mudanças antes de aceitar.
+- **Claude** para montar o plano inicial do projeto (`docs/plano-do-projeto.md`).
+- **Fluxo:** specs com requisitos, design e tarefas (`.kiro/specs`), regras permanentes em `.kiro/steering`, uma branch e um pull request por tarefa. Quem fez todo o Git (branches, commits, push, PRs e merges) fui eu. A IA escrevia o código e eu decidia o que entrava em cada commit.
+
+## O que a IA fez
+
+- Rascunho do plano, das specs e da maior parte do código e dos testes.
+- Revisões de código: depois de cada bloco, a IA conferiu se os requisitos estavam cobertos e rodou os testes.
+- Documentos: README e `docs/arquitetura.md` foram redigidos com ajuda da IA e revisados por mim.
+
+## O que eu decidi
+
+- **Regras de negócio.** Revisei o plano e resolvi os pontos ambíguos:
+  - só o Atendente fecha um chamado;
+  - a ordenação padrão mostra prioridade mais alta primeiro e, dentro dela, o mais antigo primeiro, com os Críticos sempre no topo;
+  - os usuários são uma lista fixa de demonstração, sem campo de nome livre. O nome livre fica para quando houver login.
+- **Escopo.** Reduzi a fundação de 4 para 3 pull requests e dividi a especificação em partes menores, para poder revisar cada uma com atenção.
+- **Estrutura.** Mantive a sessão em `src/session` e ajustei o `tech.md`, em vez de mover tudo para `src/services`, porque o perfil é estado da interface e os dados dos chamados são outra coisa.
+- **Custo.** Quando o consumo de créditos ficou alto, passei a fazer os últimos pull requests (comentários, resumo e alerta de parado) em sessões curtas, sem especificação formal.
+
+## O que revisei, corrigi ou rejeitei
+
+Cada item abaixo foi encontrado na revisão e corrigido antes do merge.
+
+| Pull request | O que encontrei | O que foi feito |
+|---|---|---|
+| Modelo do chamado (PR 4) | `criarChamado` gravava o solicitante com espaços nas pontas, ao contrário do design. O teste correspondente passava sem provar nada, porque nenhum caso tinha espaços. | Escrevi o teste que falhava, depois apliquei o `trim`. Commit `fix: aplica trim ao solicitante ao criar chamado` |
+| Regras de status (PR 5) | O responsável era gravado sem `trim`, o mesmo erro do solicitante. A sessão que escrevia o código percebeu e perguntou. | Aprovei o ajuste no design e no código, com um teste que falha se o `trim` sair |
+| Formatação | Em três pull requests (4, 5 e 7) o código saiu sem a formatação do Prettier. Lint e testes passavam, mas o CI reprovaria. | Rodei o Prettier num commit próprio (`style:`) e passei a exigir `npm run format` antes de cada commit no steering |
+| Sessão (PR 7) | Nenhum teste exigia que escolher o usuário já ativo **não** notificasse os ouvintes. | Adicionei o teste |
+| Lista (PR 8) | O teste de erro de leitura só conferia que existia um alerta, sem checar o texto. Uma mensagem vazia passaria. | Passou a conferir o texto |
+| Commits | Em uma tarefa, a sessão criou o commit sozinha, apesar do aviso de que o Git é meu. O resultado estava correto, mas fui conferir o histórico depois. | Reforcei a regra no steering e conferi o `git log` a cada parada |
+
+### Como verifiquei os testes
+
+Depois de cada bloco, quebrei uma regra de propósito (por exemplo, removi o `trim`, a regra de comentário obrigatório ou a conversão de datas) e rodei os testes. Um teste só vale se falhar quando a regra some. Em quase todos os casos os testes detectaram a quebra, e os pontos que escaparam viraram os itens da tabela acima.
+
+## Problemas com as ferramentas
+
+- **Estado das tarefas do Kiro.** Algumas sessões perderam o acesso às ferramentas de marcar tarefas (`taskUpdate`) e recusaram continuar. Contornei abrindo a execução pelo `tasks.md` e, depois, passando a usar sessões normais para os últimos pull requests.
+- **GitHub CLI antigo.** A versão instalada do `gh` (2.46) falha com `--project` e com `gh pr edit` por usar uma API descontinuada. Contornei criando a issue primeiro e depois adicionando ao quadro, e editando o PR pela API (`gh api`).
+- **Pages.** O primeiro deploy falhou porque o GitHub Pages não estava ativado com a fonte "GitHub Actions". O erro da própria mensagem apontava a causa.
+
+## O que aprendi
+
+- **Prática com Git e GitHub.** Pude praticar o que aprendi sobre Git, GitHub e Actions, e publiquei pela primeira vez um projeto no GitHub Pages.
+- **Desenvolvimento guiado por specs.** Foi o meu primeiro projeto assim. Entendi na prática o que são specs e steering files, e como o steering mantém a IA seguindo as mesmas regras entre sessões.
+- **Testes deram segurança.** A experiência foi mais segura do que a dos meus projetos anteriores. Os testes criados a cada funcionalidade fizeram quase todos os erros aparecerem antes do merge. Mesmo assim, a revisão ainda achou problemas que os testes não pegavam (veja a tabela acima), porque os testes também são gerados e podem não provar a regra que dizem provar. Por isso quebrei regras de propósito para conferir se os testes falhavam.
+- **Custo das specs.** Delegar à IA arquivos longos como `requirements.md`, `design.md` e `tasks.md` gastou muitos créditos. O consumo cresceu principalmente na sessão de spec com a opção "Run all tasks", nas conversas longas e nos muitos arquivos de teste criados. Com mais tempo, eu reduziria o tamanho desses documentos, sem deixá-los vagos.
+- **Quando usar spec.** As últimas partes (comentários, resumo, alerta de parado e o deploy), feitas em conversa comum e com prompts curtos, tiveram qualidade boa. Vale decidir caso a caso: spec e testes extensos para regras de negócio e segurança, e um caminho mais simples para o que é pequeno e de baixo risco.
