@@ -408,7 +408,7 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 17.9_
 
-- [ ] 4. PR 11: detalhe e ações de status (branch `feat/detalhe-chamado`)
+- [x] 4. PR 11: detalhe e ações de status (branch `feat/detalhe-chamado`)
   - [x] 4.1 Lembrete: a autora cria a branch `feat/detalhe-chamado` a partir da `main` atualizada
     - Confirmar que o PR 10 foi mergeado por ela; então `git switch main`, `git pull` e `git switch -c feat/detalhe-chamado`; o agente não executa Git
     - Lembrar que a issue correspondente deve ir para "Doing"
@@ -498,7 +498,7 @@ Pontos de commit extras (fora da lista da seção 7 do plano), sinalizados com *
     - Registrar o resultado na descrição do PR; correções de CSS entram em commit extra `fix: ajusta contraste de cores` com `src/styles/tokens.css`, feito pela autora
     - _Requirements: 15.2, 16.1, 16.2, 16.3, 16.7, 16.9_
 
-  - [~] 4.15 Checkpoint: bloco do PR 11 concluído
+  - [x] 4.15 Checkpoint: bloco do PR 11 concluído
     - Rodar, nesta ordem, `npm run format`, `npm run lint` e `npm test`, e corrigir o que falhar
     - Lembrar a autora do próximo passo: `git push -u origin feat/detalhe-chamado`, abrir o PR com `Closes #N`, esperar o CI ficar verde, **não mergear antes de revisar** (o agente nunca faz merge) e, depois do merge feito por ela, atualizar a `main` e anotar em `docs/uso-de-ia.md` o que foi mudado ou recusado
     - Informar que a spec `interface` termina aqui; comentários, resumo (dashboard) e alerta de chamado parado pertencem à Spec C
