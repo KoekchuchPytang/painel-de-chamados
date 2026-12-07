@@ -351,12 +351,14 @@ describe('criarPaginaDetalhe: Property 15, clique chama o domínio e grava', () 
         { ...dependencias, obterDataAtual },
         salvo.id,
       );
-      // A criação da página não pode ter chamado o domínio nem o relógio.
-      expect(obterDataAtual).not.toHaveBeenCalled();
+      // A criação da página pode ler o relógio (para o aviso de parado),
+      // mas não pode ter chamado o domínio da ação. Zeramos a contagem do relógio.
+      obterDataAtual.mockClear();
       elemento.querySelector(`[data-acao="${acao}"]`).click();
 
-      // Relógio lido 1 vez; só a função da tabela é chamada, 1 vez, com os argumentos certos.
-      expect(obterDataAtual).toHaveBeenCalledTimes(1);
+      // Relógio lido 2 vezes: 1 para a ação e 1 ao redesenhar o detalhe (aviso de parado).
+      // Só a função da tabela é chamada, 1 vez, com os argumentos certos.
+      expect(obterDataAtual).toHaveBeenCalledTimes(2);
       expect(funcao).toHaveBeenCalledTimes(1);
       expect(funcao).toHaveBeenCalledWith(antes, ...argumentos);
       const outras = FUNCOES_DE_DOMINIO.filter((f) => f !== funcao);

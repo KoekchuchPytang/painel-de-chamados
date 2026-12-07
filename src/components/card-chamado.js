@@ -1,3 +1,4 @@
+import { criarAvisoParado } from './aviso-parado.js';
 import { criarBadgePrioridade, criarBadgeStatus } from './badges.js';
 import { criarElemento } from './elemento.js';
 import { formatarDataHora } from './formatacao.js';
@@ -28,10 +29,12 @@ function criarLinhaDoCard(rotulo, campo, valor) {
  * e, cada um em um elemento próprio com `data-campo`: status (badge), prioridade (badge),
  * categoria, solicitante, responsavel ("Sem responsável" quando null) e dataCriacao.
  * O único link do card é o do título.
+ * Se o chamado estiver parado, mostra o aviso "Parado há mais de 3 dias" abaixo do título.
  * @param {import('../domain/modelo-chamado.js').Chamado} chamado
+ * @param {() => Date} [obterDataAtual] devolve a data atual; sem ela, não há aviso
  * @returns {HTMLElement}
  */
-export function criarCardChamado(chamado) {
+export function criarCardChamado(chamado, obterDataAtual) {
   // O título é um link para a página de detalhe do chamado.
   const link = criarElemento('a', {
     href: montarHashDetalhe(chamado.id),
@@ -41,8 +44,12 @@ export function criarCardChamado(chamado) {
   // Sem responsável (null), mostra o texto padrão.
   const responsavel = chamado.responsavel ?? TEXTO_SEM_RESPONSAVEL;
 
+  // Aviso de parado (ou null, que o criarElemento não deve receber como filho).
+  const aviso = criarAvisoParado(chamado, obterDataAtual);
+
   return criarElemento('article', { classe: 'card' }, [
     criarElemento('h3', { classe: 'card-titulo' }, [link]),
+    ...(aviso ? [aviso] : []),
     criarLinhaDoCard('Status:', 'status', criarBadgeStatus(chamado.status)),
     criarLinhaDoCard(
       'Prioridade:',

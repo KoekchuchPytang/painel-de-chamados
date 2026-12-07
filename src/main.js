@@ -20,4 +20,6 @@ montarAplicacao({
   raiz: document.querySelector('#app'),
   repositorio,
   sessao,
+  // Único lugar que lê o relógio real; o resto recebe a data por parâmetro.
+  obterDataAtual: () => new Date(),
 });

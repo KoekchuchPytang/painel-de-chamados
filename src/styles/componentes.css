@@ -125,6 +125,20 @@
   color: var(--cor-texto-secundario);
 }
 
+/* ---------- Aviso de chamado parado ---------- */
+/* O texto "Parado há mais de 3 dias" aparece sempre, então a cor não é o único sinal. */
+/* Texto #6b3f00 sobre #fff4d6: cerca de 8:1 (acima dos 4,5:1 exigidos). */
+.aviso-parado {
+  display: inline-block;
+  margin: 0 0 var(--espaco-2);
+  padding: var(--espaco-1) var(--espaco-2);
+  color: #6b3f00;
+  background: #fff4d6;
+  border: 1px solid #b26a00;
+  border-radius: var(--raio-borda);
+  font-weight: 600;
+}
+
 /* ---------- Contador e mensagens ---------- */
 .contador {
   color: var(--cor-texto-secundario);

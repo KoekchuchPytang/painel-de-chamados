@@ -24,11 +24,12 @@ import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados.js';
  * - Em erro de leitura mostra só o alerta, sem a barra.
  * - Não depende do usuário atual, então não assina a sessão.
  *
- * @param {{ repositorio: RepositorioChamados, sessao: Sessao }} dependencias
+ * @param {{ repositorio: RepositorioChamados, sessao: Sessao, obterDataAtual?: () => Date }} dependencias
  *   `sessao` faz parte do contrato comum das páginas, mas esta página não a usa.
+ *   `obterDataAtual` é repassada aos cards para o aviso de chamado parado.
  * @returns {{ elemento: HTMLElement, destruir: () => void }}
  */
-export function criarPaginaLista({ repositorio }) {
+export function criarPaginaLista({ repositorio, obterDataAtual }) {
   const titulo = criarElemento('h2', { texto: 'Chamados' });
 
   // Região onde ficam o contador, os cards ou as mensagens.
@@ -71,7 +72,11 @@ export function criarPaginaLista({ repositorio }) {
     );
     const ordenados = ordenarChamados(filtrados, estado.ordenacao);
     regiaoResultados.replaceChildren(
-      ...montarResultados(ordenados, chamadosLidos.length === 0),
+      ...montarResultados(
+        ordenados,
+        chamadosLidos.length === 0,
+        obterDataAtual,
+      ),
     );
   }
 
@@ -98,9 +103,10 @@ export function criarPaginaLista({ repositorio }) {
  * @param {Array<import('../domain/modelo-chamado.js').Chamado>} chamados
  *   chamados já filtrados e ordenados
  * @param {boolean} repositorioVazio true se não existe nenhum chamado cadastrado
+ * @param {(() => Date)|undefined} obterDataAtual usada no aviso de chamado parado
  * @returns {HTMLElement[]}
  */
-function montarResultados(chamados, repositorioVazio) {
+function montarResultados(chamados, repositorioVazio, obterDataAtual) {
   // O número mostrado é sempre o de cards exibidos.
   const quantidade = chamados.length;
   const textoContador =
@@ -133,5 +139,5 @@ function montarResultados(chamados, repositorioVazio) {
     return [contador, mensagemSemResultado];
   }
 
-  return [contador, criarListaChamados(chamados)];
+  return [contador, criarListaChamados(chamados, obterDataAtual)];
 }

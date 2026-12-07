@@ -70,7 +70,9 @@ export function criarPaginaDetalhe(
 
   /** Redesenha os dados do chamado exibido. */
   function desenharDetalhe() {
-    regiaoDetalhe.replaceChildren(criarDetalheChamado(chamadoAtual));
+    regiaoDetalhe.replaceChildren(
+      criarDetalheChamado(chamadoAtual, obterDataAtual),
+    );
   }
 
   /**
