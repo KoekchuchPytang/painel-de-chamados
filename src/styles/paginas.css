@@ -60,6 +60,7 @@ main {
 }
 
 .pagina-lista,
+.pagina-resumo,
 .pagina-detalhe,
 .pagina-nao-encontrada {
   display: grid;
@@ -76,4 +77,43 @@ main {
 .regiao-avisos {
   display: grid;
   gap: var(--espaco-2);
+}
+
+/* Página de resumo: grupos de contadores lado a lado quando cabem */
+.total-resumo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.grupo-resumo {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-card);
+  border-radius: var(--raio-borda);
+}
+
+.grupo-resumo h3 {
+  margin: 0;
+}
+
+.lista-resumo {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contador-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.quantidade-resumo {
+  font-weight: bold;
+  color: var(--cor-texto);
 }

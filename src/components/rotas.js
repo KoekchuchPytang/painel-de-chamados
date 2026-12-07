@@ -1,5 +1,5 @@
 /**
- * @typedef {{ tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'detalhe', id: string } | { tipo: 'naoEncontrada' }} Rota
+ * @typedef {{ tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'resumo' } | { tipo: 'detalhe', id: string } | { tipo: 'naoEncontrada' }} Rota
  */
 
 /** Hash da página de lista de chamados. */
@@ -7,6 +7,9 @@ export const HASH_LISTA = '#/';
 
 /** Hash da página de novo chamado. */
 export const HASH_NOVO = '#/novo';
+
+/** Hash da página de resumo. */
+export const HASH_RESUMO = '#/resumo';
 
 // Início do hash do detalhe; o id codificado vem logo depois.
 const PREFIXO_DETALHE = '#/chamado/';
@@ -21,6 +24,7 @@ const ROTA_NAO_ENCONTRADA = { tipo: 'naoEncontrada' };
  * Interpreta o hash da URL. Função pura e total: nunca lança erro.
  *  - '', '#', '#/'           -> lista
  *  - '#/novo'                -> novo
+ *  - '#/resumo'              -> resumo
  *  - '#/chamado/<id>'        -> detalhe, se o id decodificado tem de 1 a 128
  *                               caracteres e não contém '/'
  *  - qualquer outro valor    -> naoEncontrada (inclui '%' malformado e
@@ -41,6 +45,10 @@ export function interpretarHash(hash) {
 
   if (hash === HASH_NOVO) {
     return { tipo: 'novo' };
+  }
+
+  if (hash === HASH_RESUMO) {
+    return { tipo: 'resumo' };
   }
 
   if (hash.startsWith(PREFIXO_DETALHE)) {
