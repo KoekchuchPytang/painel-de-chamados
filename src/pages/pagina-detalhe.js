@@ -1,6 +1,10 @@
 import { criarAcoesStatus } from '../components/acoes-status.js';
 import { criarDetalheChamado } from '../components/detalhe-chamado.js';
 import { criarElemento } from '../components/elemento.js';
+import { criarFormularioComentario } from '../components/formulario-comentario.js';
+import { criarListaComentarios } from '../components/lista-comentarios.js';
+import { adicionarComentario } from '../domain/comentarios.js';
+import { Status } from '../domain/constantes.js';
 import { HASH_LISTA } from '../components/rotas.js';
 
 /**
@@ -39,6 +43,9 @@ export function criarPaginaDetalhe(
   id,
 ) {
   const regiaoDetalhe = criarElemento('div', { classe: 'regiao-detalhe' });
+  const regiaoComentarios = criarElemento('div', {
+    classe: 'regiao-comentarios',
+  });
   const regiaoAcoes = criarElemento('div', { classe: 'regiao-acoes' });
   const regiaoAvisos = criarElemento('div', { classe: 'regiao-avisos' });
 
@@ -64,6 +71,21 @@ export function criarPaginaDetalhe(
   /** Redesenha os dados do chamado exibido. */
   function desenharDetalhe() {
     regiaoDetalhe.replaceChildren(criarDetalheChamado(chamadoAtual));
+  }
+
+  /**
+   * Redesenha a lista de comentários e, enquanto o chamado não estiver
+   * Fechado, o formulário para comentar (qualquer perfil pode comentar).
+   */
+  function desenharComentarios() {
+    regiaoComentarios.replaceChildren(
+      criarListaComentarios(chamadoAtual.comentarios),
+    );
+    if (chamadoAtual.status !== Status.FECHADO) {
+      regiaoComentarios.appendChild(
+        criarFormularioComentario({ aoEnviar: aoComentar }),
+      );
+    }
   }
 
   /** Redesenha os botões, conforme o status do chamado e o usuário atual. */
@@ -112,6 +134,43 @@ export function criarPaginaDetalhe(
     }
 
     desenharDetalhe();
+    desenharComentarios();
+    desenharAcoes();
+  }
+
+  /**
+   * Chamado ao enviar o formulário de comentário.
+   * O autor é o usuário atual e a data é lida agora, no momento do envio.
+   * Recusa do domínio ou falha de gravação: mostra o alerta e NÃO redesenha,
+   * então o texto digitado continua no campo.
+   * @param {string} texto
+   */
+  function aoComentar(texto) {
+    regiaoAvisos.replaceChildren();
+
+    const autor = sessao.obterUsuarioAtual().nome;
+    const resultado = adicionarComentario(
+      chamadoAtual,
+      autor,
+      texto,
+      obterDataAtual(),
+    );
+
+    if (!resultado.sucesso) {
+      mostrarAlerta(resultado.motivo);
+      return;
+    }
+
+    try {
+      chamadoAtual = repositorio.atualizar(resultado.chamado);
+    } catch {
+      mostrarAlerta(MENSAGEM_ERRO_GRAVACAO);
+      return;
+    }
+
+    // Sucesso: redesenha tudo (o formulário volta vazio).
+    desenharDetalhe();
+    desenharComentarios();
     desenharAcoes();
   }
 
@@ -130,6 +189,7 @@ export function criarPaginaDetalhe(
     } else {
       chamadoAtual = chamado;
       desenharDetalhe();
+      desenharComentarios();
       desenharAcoes();
 
       // Trocar de usuário muda quais botões aparecem; o chamado não é relido.
@@ -147,6 +207,7 @@ export function criarPaginaDetalhe(
     linkLista,
     regiaoAvisos,
     regiaoDetalhe,
+    regiaoComentarios,
     regiaoAcoes,
   ]);
 
