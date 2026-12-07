@@ -1,4 +1,5 @@
 import { interpretarHash } from '../components/rotas.js';
+import { criarPaginaDetalhe } from './pagina-detalhe.js';
 import { criarPaginaLista } from './pagina-lista.js';
 import { criarPaginaNaoEncontrada } from './pagina-nao-encontrada.js';
 import { criarPaginaNovo } from './pagina-novo.js';
@@ -6,9 +7,9 @@ import { criarPaginaNovo } from './pagina-novo.js';
 /**
  * Cria a página que corresponde a uma rota.
  *
- * Existem as páginas "lista", "novo" e "não encontrada".
- * A rota "detalhe" ainda cai em "não encontrada":
- * o PR 11 registra a página de detalhe.
+ * Existem as páginas "lista", "novo", "detalhe" e "não encontrada".
+ * A página de detalhe recebe o id da rota como segundo argumento.
+ * Qualquer outra rota cai em "não encontrada".
  *
  * @param {import('../components/rotas.js').Rota} rota
  * @param {object} dependencias repositório, sessão etc., repassados às páginas
@@ -20,6 +21,10 @@ function criarPaginaDaRota(rota, dependencias) {
   }
   if (rota.tipo === 'novo') {
     return criarPaginaNovo(dependencias);
+  }
+  if (rota.tipo === 'detalhe') {
+    // O id já vem decodificado em `rota.id` (ver interpretarHash).
+    return criarPaginaDetalhe(dependencias, rota.id);
   }
   return criarPaginaNaoEncontrada();
 }

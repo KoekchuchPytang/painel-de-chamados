@@ -14,8 +14,12 @@ import {
  * Sessão real (sobre armazenamento em memória) que também conta
  * quantos ouvintes estão registrados agora.
  */
-function criarSessaoContadora() {
-  const sessao = criarSessao(criarArmazenamentoEmMemoria());
+function criarSessaoContadora(usuarioInicial = null) {
+  const armazenamento = criarArmazenamentoEmMemoria();
+  if (usuarioInicial) {
+    armazenamento.setItem('painel-de-chamados:usuario-atual', usuarioInicial);
+  }
+  const sessao = criarSessao(armazenamento);
   const original = sessao.aoMudarUsuario;
   const contagem = { registros: 0, cancelamentos: 0 };
   sessao.aoMudarUsuario = (ouvinte) => {
@@ -38,15 +42,18 @@ function criarSessaoContadora() {
 const aplicacoesAbertas = [];
 
 /** Monta a aplicação em um #app novo, com o hash informado. */
-function montar(hashInicial, titulos = []) {
+function montar(hashInicial, titulos = [], usuarioInicial = null) {
   window.location.hash = hashInicial;
   const repositorio = criarRepositorioChamadosLocalStorage(
     criarArmazenamentoEmMemoria(),
   );
+  // O repositório gera o id; fixamos o do primeiro chamado para que as
+  // rotas de detalhe dos testes apontem para ele.
+  vi.spyOn(crypto, 'randomUUID').mockReturnValueOnce('chamado-teste-1');
   for (const titulo of titulos) {
     repositorio.salvar(criarChamadoDeTeste({ titulo }));
   }
-  const sessao = criarSessaoContadora();
+  const sessao = criarSessaoContadora(usuarioInicial);
   const raiz = document.createElement('div');
   raiz.id = 'app';
   const aplicacao = montarAplicacao({
@@ -66,7 +73,26 @@ function contarOuvintesDaCasca() {
   return sessao.ativos();
 }
 
+const DETALHE_EXISTENTE = '#/chamado/chamado-teste-1';
+const DETALHE_INEXISTENTE = '#/chamado/nao-existe';
+
+/** Ouvintes de aoMudarUsuario que cada página registra (além da casca). */
+const OUVINTES_DA_PAGINA = {
+  '#/': 0,
+  '#/novo': 1,
+  [DETALHE_EXISTENTE]: 1,
+  [DETALHE_INEXISTENTE]: 0,
+  '#/invalida': 0,
+};
+
+/** Muda o hash e renderiza sem esperar o evento assíncrono do jsdom. */
+function navegarPara(hash) {
+  window.location.hash = hash;
+  window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+}
+
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const aplicacao of aplicacoesAbertas) {
     aplicacao.parar();
   }
@@ -128,34 +154,152 @@ describe('montarAplicacao', () => {
   });
 
   // Property 18: trocar de página cancela as inscrições da página anterior.
+  // Cada caso é uma sequência: cada passo depende do anterior, por isso
+  // a conferência acontece depois de cada navegação.
   // Validates: Requirements 1.4, 2.4, 13.11
   it.each([
-    ['lista para rota inválida', ['#/', '#/invalida']],
-    ['rota inválida para lista', ['#/invalida', '#/']],
-    ['lista para #/novo', ['#/', '#/novo']],
-    ['lista para detalhe', ['#/', '#/chamado/abc']],
-    ['detalhe para lista e #/novo', ['#/chamado/abc', '#/', '#/novo']],
+    ['lista para detalhe', ['#/', DETALHE_EXISTENTE]],
+    ['detalhe para lista', [DETALHE_EXISTENTE, '#/']],
+    ['detalhe para novo', [DETALHE_EXISTENTE, '#/novo']],
+    ['novo para rota inválida', ['#/novo', '#/invalida']],
+    ['lista para detalhe inexistente', ['#/', DETALHE_INEXISTENTE]],
+    ['detalhe inexistente para novo', [DETALHE_INEXISTENTE, '#/novo']],
+    [
+      'percurso por todas as rotas e volta',
+      [
+        '#/',
+        '#/novo',
+        DETALHE_EXISTENTE,
+        DETALHE_INEXISTENTE,
+        '#/invalida',
+        DETALHE_EXISTENTE,
+        '#/',
+      ],
+    ],
   ])(
     'Property 18: navegação %s deixa só os ouvintes da casca e da página atual',
     (_nome, hashes) => {
-      const { raiz, sessao } = montar(hashes[0]);
-      // A lista não assina a sessão; a página de novo chamado assina 1 vez.
+      const { raiz, sessao } = montar(hashes[0], ['Impressora quebrada']);
       const ouvintesDaCasca = contarOuvintesDaCasca();
-      const terminouEmNovo = hashes[hashes.length - 1] === '#/novo';
       const areaPrincipal = raiz.querySelector('main');
 
-      hashes.slice(1).forEach((hash) => {
-        window.location.hash = hash;
-        // Sem esperar hashchange: dispara a renderização do roteador diretamente.
-        window.dispatchEvent(new window.HashChangeEvent('hashchange'));
-      });
+      // Logo ao iniciar, a rota inicial também respeita a regra.
+      expect(sessao.ativos()).toBe(
+        ouvintesDaCasca + OUVINTES_DA_PAGINA[hashes[0]],
+      );
 
-      expect(raiz.querySelectorAll('main')).toHaveLength(1);
-      expect(raiz.querySelector('main')).toBe(areaPrincipal);
-      expect(areaPrincipal.children).toHaveLength(1);
-      expect(sessao.ativos()).toBe(ouvintesDaCasca + (terminouEmNovo ? 1 : 0));
+      hashes.slice(1).forEach((hash) => {
+        navegarPara(hash);
+
+        expect(raiz.children).toHaveLength(1);
+        expect(raiz.querySelectorAll('.casca')).toHaveLength(1);
+        expect(raiz.querySelectorAll('main')).toHaveLength(1);
+        expect(raiz.querySelector('main')).toBe(areaPrincipal);
+        expect(areaPrincipal.children).toHaveLength(1);
+        expect(sessao.ativos()).toBe(
+          ouvintesDaCasca + OUVINTES_DA_PAGINA[hash],
+        );
+      });
     },
   );
+
+  it.each([
+    ['detalhe existente', DETALHE_EXISTENTE, 'Carlos', 'Ana'],
+    ['novo chamado', '#/novo', 'Ana', 'Carlos'],
+  ])(
+    'Property 18: trocar de usuário não atualiza a página %s já removida',
+    (_nome, hashDaPagina, usuarioInicial, outroUsuario) => {
+      const { raiz, sessao } = montar(
+        hashDaPagina,
+        ['Impressora quebrada'],
+        usuarioInicial,
+      );
+      const paginaAntiga = raiz.querySelector('main').firstElementChild;
+      const textoAntes = paginaAntiga.textContent;
+      navegarPara('#/invalida');
+      expect(paginaAntiga.isConnected).toBe(false);
+
+      sessao.selecionarUsuario(outroUsuario);
+
+      // Se a página ainda estivesse inscrita, o texto dela teria mudado.
+      expect(paginaAntiga.textContent).toBe(textoAntes);
+    },
+  );
+
+  it('parar cancela tudo depois de passar por todas as rotas', () => {
+    const { aplicacao, sessao } = montar('#/', ['Impressora quebrada']);
+    [DETALHE_EXISTENTE, '#/novo', DETALHE_INEXISTENTE, '#/invalida'].forEach(
+      navegarPara,
+    );
+    navegarPara('#/novo');
+    expect(sessao.ativos()).toBeGreaterThan(0);
+
+    aplicacao.parar();
+
+    expect(sessao.ativos()).toBe(0);
+  });
+});
+
+// Property 17 com a aplicação inteira: a mensagem de perfil e o seletor
+// da casca continuam corretos em cada rota depois de trocar de usuário.
+// Validates: Requirements 2.4, 2.6, 2.7
+const ROTAS = [
+  ['lista', '#/'],
+  ['novo chamado', '#/novo'],
+  ['detalhe existente', DETALHE_EXISTENTE],
+  ['detalhe inexistente', DETALHE_INEXISTENTE],
+  ['rota inválida', '#/invalida'],
+];
+const TROCAS_DE_USUARIO = [
+  // [origem, destino, a mensagem deve existir?]
+  ['Ana', 'Carlos', false],
+  ['Carlos', 'Ana', true],
+  ['Ana', 'Beatriz', true],
+];
+const CASOS_PROPERTY_17 = ROTAS.flatMap(([nomeRota, hash]) =>
+  TROCAS_DE_USUARIO.map(([origem, destino, comMensagem]) => [
+    nomeRota,
+    hash,
+    origem,
+    destino,
+    comMensagem,
+  ]),
+);
+
+describe('Property 17: mensagem de perfil em cada rota', () => {
+  it.each(CASOS_PROPERTY_17)(
+    'rota %s (%s): trocando de %s para %s, mensagem existe = %s e o seletor mostra o destino',
+    (_nomeRota, hash, origem, destino, comMensagem) => {
+      const { raiz } = montar(hash, ['Impressora quebrada'], origem);
+      const mensagemAntes = raiz.querySelectorAll('.mensagem-perfil p');
+      expect(mensagemAntes).toHaveLength(origem === 'Carlos' ? 0 : 1);
+
+      const select = raiz.querySelector('select#seletor-usuario');
+      select.value = destino;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+
+      const mensagens = raiz.querySelectorAll('.mensagem-perfil p');
+      expect(mensagens).toHaveLength(comMensagem ? 1 : 0);
+      const selecionadas = [...select.querySelectorAll('option')].filter(
+        (opcao) => opcao.selected,
+      );
+      expect(selecionadas.map((opcao) => opcao.value)).toEqual([destino]);
+    },
+  );
+
+  it('a mensagem acompanha o perfil mesmo depois de navegar entre rotas', () => {
+    const { raiz, sessao } = montar('#/', ['Impressora quebrada'], 'Ana');
+
+    navegarPara('#/novo');
+    sessao.selecionarUsuario('Carlos');
+    navegarPara(DETALHE_EXISTENTE);
+
+    expect(raiz.querySelectorAll('.mensagem-perfil p')).toHaveLength(0);
+
+    sessao.selecionarUsuario('Beatriz');
+
+    expect(raiz.querySelectorAll('.mensagem-perfil p')).toHaveLength(1);
+  });
 });
 
 describe('index.html', () => {

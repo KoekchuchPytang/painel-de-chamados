@@ -26,6 +26,18 @@ vi.mock('./pagina-novo.js', () => ({
   },
 }));
 
+// A página de detalhe falsa mostra o id recebido do roteador no texto.
+// Ela se inscreve na sessão, como a real faz quando há chamado exibido.
+vi.mock('./pagina-detalhe.js', () => ({
+  criarPaginaDetalhe: ({ sessao }, id) => {
+    const elemento = document.createElement('section');
+    elemento.className = 'pagina-detalhe-falsa';
+    elemento.textContent = id;
+    const cancelar = sessao.aoMudarUsuario(() => {});
+    return { elemento, destruir: cancelar };
+  },
+}));
+
 /**
  * Sessão falsa que conta registros e cancelamentos de ouvintes.
  * `ativos()` devolve quantos ouvintes continuam registrados.
@@ -84,7 +96,7 @@ describe('iniciarRoteador', () => {
     ['', 'pagina-lista-falsa'],
     ['#/', 'pagina-lista-falsa'],
     ['#/novo', 'pagina-novo-falsa'],
-    ['#/chamado/abc', 'pagina-nao-encontrada'],
+    ['#/chamado/abc', 'pagina-detalhe-falsa'],
     ['#/qualquer-coisa', 'pagina-nao-encontrada'],
   ])(
     'ao iniciar com o hash "%s", a área principal mostra só a página "%s"',
@@ -97,6 +109,12 @@ describe('iniciarRoteador', () => {
       );
     },
   );
+
+  it('a rota de detalhe passa o id decodificado à página', () => {
+    const { areaPrincipal } = iniciar('#/chamado/a%20b');
+
+    expect(areaPrincipal.firstElementChild.textContent).toBe('a b');
+  });
 
   it('hash malformado ("%") mostra "não encontrada" sem criar a página da lista', () => {
     const { areaPrincipal, sessao } = iniciar('#/chamado/%E0%A4%A');
@@ -150,8 +168,9 @@ describe('iniciarRoteador', () => {
       hashes.slice(1).forEach((hash) => navegar(roteador, hash));
 
       const ultimoHash = hashes[hashes.length - 1];
-      // Lista e novo (páginas falsas) se inscrevem na sessão; as demais não.
-      const seInscreve = (hash) => hash === '#/' || hash === '#/novo';
+      // Lista, novo e detalhe (páginas falsas) se inscrevem na sessão; "não encontrada" não.
+      const seInscreve = (hash) =>
+        hash === '#/' || hash === '#/novo' || hash.startsWith('#/chamado/');
       const terminouEmPaginaInscrita = seInscreve(ultimoHash);
       const paginasInscritasCriadas = hashes.filter(seInscreve).length;
 

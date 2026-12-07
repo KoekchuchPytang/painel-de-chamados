@@ -60,6 +60,7 @@ main {
 }
 
 .pagina-lista,
+.pagina-detalhe,
 .pagina-nao-encontrada {
   display: grid;
   gap: var(--espaco-3);
@@ -68,4 +69,11 @@ main {
 .resultados {
   display: grid;
   gap: var(--espaco-3);
+}
+
+/* Regiões da página de detalhe (os estilos do detalhe ficam em componentes.css) */
+.regiao-detalhe,
+.regiao-avisos {
+  display: grid;
+  gap: var(--espaco-2);
 }
