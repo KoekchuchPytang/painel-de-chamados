@@ -15,6 +15,8 @@ Mini help desk interno: pessoas abrem chamados e a equipe de suporte atende. Pro
 - Listar chamados em cards, com filtros por status, categoria e prioridade, busca por texto (sem diferenciar maiúsculas e acentos) e ordenação.
 - Ver o detalhe de um chamado e comentar.
 - Assumir, avançar, reabrir e fechar chamados, de acordo com o perfil.
+- Ver um resumo com a contagem de chamados por status e por prioridade.
+- Receber um aviso visual em chamados parados (Aberto ou Em andamento, sem atualização há mais de 3 dias).
 - Alternar entre usuários de demonstração pelo seletor "Usuário". Não há login real.
 
 | Lista, com prioridades e status | Detalhe, com comentários e ações |
@@ -39,6 +41,7 @@ Usuários de demonstração: Ana e Beatriz (Solicitantes), Carlos e Diego (Atend
 5. Não é possível resolver um chamado sem ao menos um comentário.
 6. O título precisa ter ao menos 5 caracteres, sem contar os espaços das pontas. A descrição é obrigatória.
 7. Ordenação padrão: prioridade mais alta primeiro e, dentro da mesma prioridade, o mais antigo primeiro. Os chamados Críticos ficam sempre no topo.
+8. Um chamado é "parado" quando está Aberto ou Em andamento e a última atualização foi há mais de 3 dias. Exatamente 3 dias ainda não é parado. Resolvido e Fechado nunca são parados.
 
 O texto completo das regras está em [`docs/plano-do-projeto.md`](docs/plano-do-projeto.md).
 
@@ -94,6 +97,12 @@ src/
 - **Rotas por hash** (`#/novo`, `#/chamado/<id>`), para o site funcionar no GitHub Pages sem erro 404 ao recarregar a página.
 - **Sem dependências desnecessárias.** O projeto só usa ferramentas de desenvolvimento (Vite, Vitest, jsdom, ESLint e Prettier).
 
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md): camadas, fluxo de dados e como trocar o `localStorage` por um banco.
+- [Uso de IA](docs/uso-de-ia.md): como o Kiro foi usado e o que foi revisado, corrigido ou rejeitado.
+- [Plano do projeto](docs/plano-do-projeto.md): objetivo, regras de negócio e sequência de entregas.
+
 ## Como o projeto foi construído
 
 - Desenvolvimento guiado por specs no Kiro (`.kiro/specs`), com regras permanentes em `.kiro/steering`.
@@ -102,7 +111,7 @@ src/
 
 ## Roadmap
 
-As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues), entre elas o resumo por status e prioridade e o alerta de chamados parados. Ideias futuras: autenticação real, modo escuro, exportar para CSV, migração para TypeScript e para React.
+As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues): autenticação real (Supabase), modo escuro, exportar para CSV, migração para TypeScript e para React.
 
 ## Licença
 
