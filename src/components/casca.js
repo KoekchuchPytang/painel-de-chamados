@@ -4,7 +4,7 @@
 
 import { Perfil } from '../domain/constantes.js';
 import { criarElemento } from './elemento.js';
-import { HASH_LISTA, HASH_NOVO } from './rotas.js';
+import { HASH_LISTA, HASH_NOVO, HASH_RESUMO } from './rotas.js';
 import { criarSeletorUsuario } from './seletor-usuario.js';
 
 /** Texto mostrado somente enquanto o perfil atual é Solicitante. */
@@ -43,6 +43,7 @@ export function criarCasca({ sessao }) {
   const navegacao = criarElemento('nav', { 'aria-label': 'Principal' }, [
     criarElemento('a', { href: HASH_LISTA, texto: 'Chamados' }, []),
     criarElemento('a', { href: HASH_NOVO, texto: 'Novo chamado' }, []),
+    criarElemento('a', { href: HASH_RESUMO, texto: 'Resumo' }, []),
   ]);
 
   const cabecalho = criarElemento('header', { classe: 'cabecalho' }, [

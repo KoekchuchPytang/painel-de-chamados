@@ -3,11 +3,12 @@ import { criarPaginaDetalhe } from './pagina-detalhe.js';
 import { criarPaginaLista } from './pagina-lista.js';
 import { criarPaginaNaoEncontrada } from './pagina-nao-encontrada.js';
 import { criarPaginaNovo } from './pagina-novo.js';
+import { criarPaginaResumo } from './pagina-resumo.js';
 
 /**
  * Cria a página que corresponde a uma rota.
  *
- * Existem as páginas "lista", "novo", "detalhe" e "não encontrada".
+ * Existem as páginas "lista", "novo", "resumo", "detalhe" e "não encontrada".
  * A página de detalhe recebe o id da rota como segundo argumento.
  * Qualquer outra rota cai em "não encontrada".
  *
@@ -21,6 +22,9 @@ function criarPaginaDaRota(rota, dependencias) {
   }
   if (rota.tipo === 'novo') {
     return criarPaginaNovo(dependencias);
+  }
+  if (rota.tipo === 'resumo') {
+    return criarPaginaResumo(dependencias);
   }
   if (rota.tipo === 'detalhe') {
     // O id já vem decodificado em `rota.id` (ver interpretarHash).

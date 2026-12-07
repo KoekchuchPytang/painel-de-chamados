@@ -26,6 +26,15 @@ vi.mock('./pagina-novo.js', () => ({
   },
 }));
 
+// A página de resumo falsa só marca a classe, para provar que a rota chegou nela.
+vi.mock('./pagina-resumo.js', () => ({
+  criarPaginaResumo: () => {
+    const elemento = document.createElement('section');
+    elemento.className = 'pagina-resumo-falsa';
+    return { elemento, destruir() {} };
+  },
+}));
+
 // A página de detalhe falsa mostra o id recebido do roteador no texto.
 // Ela se inscreve na sessão, como a real faz quando há chamado exibido.
 vi.mock('./pagina-detalhe.js', () => ({
@@ -96,6 +105,7 @@ describe('iniciarRoteador', () => {
     ['', 'pagina-lista-falsa'],
     ['#/', 'pagina-lista-falsa'],
     ['#/novo', 'pagina-novo-falsa'],
+    ['#/resumo', 'pagina-resumo-falsa'],
     ['#/chamado/abc', 'pagina-detalhe-falsa'],
     ['#/qualquer-coisa', 'pagina-nao-encontrada'],
   ])(

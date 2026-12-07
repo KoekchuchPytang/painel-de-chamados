@@ -111,6 +111,7 @@ describe('criarCasca: estrutura', () => {
   it.each([
     ['Chamados', '#/'],
     ['Novo chamado', '#/novo'],
+    ['Resumo', '#/resumo'],
   ])('a navegação tem o link "%s" para %s', (texto, hash) => {
     const { elemento } = criarCasca({ sessao: criarSessaoCom('Ana') });
 
