@@ -1,3 +1,4 @@
+import { criarAvisoParado } from './aviso-parado.js';
 import { criarBadgePrioridade, criarBadgeStatus } from './badges.js';
 import { criarElemento } from './elemento.js';
 import { formatarDataHora } from './formatacao.js';
@@ -26,10 +27,12 @@ function criarLinhaDoDetalhe(rotulo, campo, valor) {
  * que preserva as quebras de linha via CSS), categoria, badges, solicitante,
  * responsável ("Sem responsável" quando null), datas de criação e atualização
  * e "Comentários: N". Não tem campo nem botão de comentar.
+ * Se o chamado estiver parado, mostra o aviso "Parado há mais de 3 dias" abaixo do título.
  * @param {import('../domain/modelo-chamado.js').Chamado} chamado
+ * @param {() => Date} [obterDataAtual] devolve a data atual; sem ela, não há aviso
  * @returns {HTMLElement}
  */
-export function criarDetalheChamado(chamado) {
+export function criarDetalheChamado(chamado, obterDataAtual) {
   // Sem responsável (null), mostra o texto padrão.
   const responsavel = chamado.responsavel ?? TEXTO_SEM_RESPONSAVEL;
 
@@ -38,11 +41,15 @@ export function criarDetalheChamado(chamado) {
     ? chamado.comentarios.length
     : 0;
 
+  // Aviso de parado (ou null, quando não há o que avisar).
+  const aviso = criarAvisoParado(chamado, obterDataAtual);
+
   return criarElemento('article', { classe: 'detalhe-chamado' }, [
     criarElemento('h2', {
       classe: 'detalhe-titulo',
       texto: chamado.titulo,
     }),
+    ...(aviso ? [aviso] : []),
     // A descrição é texto puro; as quebras de linha vêm do CSS, sem <br>.
     criarElemento('div', {
       classe: 'texto-multilinha',
