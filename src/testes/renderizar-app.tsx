@@ -32,7 +32,7 @@ type Opcoes = {
   falharLeitura?: boolean; // faz o repositório lançar erro ao ler
 };
 
-/** Renderiza a aplicação e devolve também a sessão e o armazenamento da sessão. */
+/** Renderiza a aplicação e devolve também a sessão, o armazenamento da sessão e o repositório. */
 export function renderizarApp({
   chamados = [],
   hash = '#/',
@@ -63,5 +63,5 @@ export function renderizarApp({
       </ProvedorApp>
     </HashRouter>,
   );
-  return { ...resultado, sessao, armazenamentoSessao };
+  return { ...resultado, sessao, armazenamentoSessao, repositorio };
 }

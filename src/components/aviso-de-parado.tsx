@@ -1,5 +1,4 @@
-// Aviso "Parado há mais de 3 dias". Substitui o aviso-parado.js no React (o .js
-// continua só porque o detalhe antigo o usa; some no próximo PR).
+// Aviso "Parado há mais de 3 dias". Usa a regra estaParado do domínio.
 import { estaParado } from '../domain/chamado-parado';
 import type { Chamado } from '../domain/modelo-chamado';
 import { useDataAtual } from '../contexto';
