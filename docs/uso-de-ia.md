@@ -45,6 +45,17 @@ Depois de cada bloco, quebrei uma regra de propósito (por exemplo, removi o `tr
 - **GitHub CLI antigo.** A versão instalada do `gh` (2.46) falha com `--project` e com `gh pr edit` por usar uma API descontinuada. Contornei criando a issue primeiro e depois adicionando ao quadro, e editando o PR pela API (`gh api`).
 - **Pages.** O primeiro deploy falhou porque o GitHub Pages não estava ativado com a fonte "GitHub Actions". O erro da própria mensagem apontava a causa.
 
+## Migração para TypeScript e React
+
+Depois da entrega inicial, migrei o projeto de JavaScript para TypeScript (modo strict) e React, em cinco pull requests pequenos, sem specs formais e sem mudar nenhuma regra de negócio.
+
+- **Ordem.** Primeiro as ferramentas (TypeScript e depois React), depois o domínio, os serviços e a sessão, e por último a interface, em duas partes. Entre as partes, uma ponte temporária montava as telas antigas dentro do React, então o app funcionou em todas as etapas.
+- **Histórico.** Renomeei os arquivos para `.ts` num commit separado dos tipos, para o Git preservar o histórico de cada arquivo.
+- **Testes.** Os testes do domínio, dos serviços e da sessão foram reaproveitados, só com a extensão trocada e o número de testes conferido (2841 antes e depois). Os testes das telas foram reescritos com Testing Library, um por comportamento, em vez de listas enormes de casos. Cada comportamento do teste antigo foi mapeado para um teste novo.
+- **Verificação.** Repeti a técnica de quebrar regras de propósito nos componentes novos (permissão por perfil, gravação no repositório, foco e `aria-invalid` no formulário, formulário de comentário em chamado Fechado). Todas as quebras fizeram testes falharem.
+- **Git pela IA.** Nessa fase liberei o Git para as sessões (branches, commits, push e abertura de PR). O merge continuou sendo meu.
+- **Erro meu.** Em um PR fiz o merge antes de commitar o trabalho da sessão. Nada se perdeu, porque as mudanças continuavam na pasta, e abri um novo PR com o restante.
+
 ## O que aprendi
 
 - **Prática com Git e GitHub.** Pude praticar o que aprendi sobre Git, GitHub e Actions, e publiquei pela primeira vez um projeto no GitHub Pages.
