@@ -5,7 +5,7 @@ import { criarFormularioComentario } from '../components/formulario-comentario.j
 import { criarListaComentarios } from '../components/lista-comentarios.js';
 import { adicionarComentario } from '../domain/comentarios';
 import { Status } from '../domain/constantes';
-import { HASH_LISTA } from '../components/rotas.js';
+import { HASH_LISTA } from '../components/rotas';
 
 /**
  * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados

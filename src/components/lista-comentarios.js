@@ -2,7 +2,7 @@
 // Todo texto entra no DOM por criarElemento (textContent), nunca por innerHTML.
 
 import { criarElemento } from './elemento.js';
-import { formatarDataHora } from './formatacao.js';
+import { formatarDataHora } from './formatacao';
 
 /** Texto mostrado quando o chamado ainda não tem comentários. */
 const TEXTO_SEM_COMENTARIOS = 'Nenhum comentário ainda.';

@@ -1,7 +1,7 @@
 import { criarAvisoParado } from './aviso-parado.js';
 import { criarBadgePrioridade, criarBadgeStatus } from './badges.js';
 import { criarElemento } from './elemento.js';
-import { formatarDataHora } from './formatacao.js';
+import { formatarDataHora } from './formatacao';
 
 // Texto mostrado quando o chamado ainda não tem responsável.
 const TEXTO_SEM_RESPONSAVEL = 'Sem responsável';
