@@ -32,6 +32,9 @@ jobs:
       - name: Rodar lint
         run: npm run lint
 
+      - name: Verificar tipos
+        run: npm run typecheck
+
       - name: Rodar testes
         run: npm test
 
