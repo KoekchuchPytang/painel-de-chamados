@@ -1,6 +1,10 @@
-/**
- * @typedef {{ tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'resumo' } | { tipo: 'detalhe', id: string } | { tipo: 'naoEncontrada' }} Rota
- */
+/** Tipos de rota que a aplicação conhece. */
+export type Rota =
+  | { tipo: 'lista' }
+  | { tipo: 'novo' }
+  | { tipo: 'resumo' }
+  | { tipo: 'detalhe'; id: string }
+  | { tipo: 'naoEncontrada' };
 
 /** Hash da página de lista de chamados. */
 export const HASH_LISTA = '#/';
@@ -18,7 +22,7 @@ const PREFIXO_DETALHE = '#/chamado/';
 const TAMANHO_MAXIMO_ID = 128;
 
 /** Resultado padrão para qualquer hash desconhecido. */
-const ROTA_NAO_ENCONTRADA = { tipo: 'naoEncontrada' };
+const ROTA_NAO_ENCONTRADA: Rota = { tipo: 'naoEncontrada' };
 
 /**
  * Interpreta o hash da URL. Função pura e total: nunca lança erro.
@@ -30,10 +34,8 @@ const ROTA_NAO_ENCONTRADA = { tipo: 'naoEncontrada' };
  *  - qualquer outro valor    -> naoEncontrada (inclui '%' malformado e
  *                               entradas que não são texto)
  *
- * @param {unknown} hash
- * @returns {Rota}
  */
-export function interpretarHash(hash) {
+export function interpretarHash(hash: unknown): Rota {
   // Entrada que não é texto (undefined, null, número...) não é rota válida.
   if (typeof hash !== 'string') {
     return { ...ROTA_NAO_ENCONTRADA };
@@ -55,7 +57,7 @@ export function interpretarHash(hash) {
     const idCodificado = hash.slice(PREFIXO_DETALHE.length);
 
     // decodeURIComponent lança erro quando há '%' malformado.
-    let id;
+    let id: string;
     try {
       id = decodeURIComponent(idCodificado);
     } catch {
@@ -74,9 +76,8 @@ export function interpretarHash(hash) {
 /**
  * Monta o hash do detalhe, com o id codificado por encodeURIComponent.
  *
- * @param {string} id
- * @returns {string} Ex.: "#/chamado/a%3Fb"
+ * Ex.: "#/chamado/a%3Fb"
  */
-export function montarHashDetalhe(id) {
+export function montarHashDetalhe(id: string): string {
   return PREFIXO_DETALHE + encodeURIComponent(id);
 }

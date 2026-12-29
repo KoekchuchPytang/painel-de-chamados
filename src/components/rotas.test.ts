@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { interpretarHash, montarHashDetalhe } from './rotas.js';
+import { interpretarHash, montarHashDetalhe } from './rotas';
 
 const NAO_ENCONTRADA = { tipo: 'naoEncontrada' };
 

@@ -1,6 +1,6 @@
 import { criarElemento } from '../components/elemento.js';
 import { criarFormularioNovoChamado } from '../components/formulario-novo-chamado.js';
-import { montarHashDetalhe } from '../components/rotas.js';
+import { montarHashDetalhe } from '../components/rotas';
 
 /**
  * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados

@@ -6,7 +6,7 @@
 import { criarChamado } from '../domain/modelo-chamado';
 import { CATEGORIAS, PRIORIDADES } from '../domain/constantes';
 import { criarElemento } from './elemento.js';
-import { HASH_LISTA } from './rotas.js';
+import { HASH_LISTA } from './rotas';
 
 // Ordem dos campos editáveis: define qual recebe o foco quando há erros.
 const ORDEM_DOS_CAMPOS = ['titulo', 'descricao', 'categoria', 'prioridade'];

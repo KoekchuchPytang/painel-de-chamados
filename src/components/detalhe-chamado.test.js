@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
 import { criarDetalheChamado } from './detalhe-chamado.js';
-import { formatarDataHora } from './formatacao.js';
+import { formatarDataHora } from './formatacao';
 
 // Busca o elemento de um campo do detalhe pelo atributo data-campo.
 function campo(detalhe, nome) {

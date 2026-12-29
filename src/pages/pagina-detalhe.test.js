@@ -7,9 +7,8 @@ import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,
 } from '../testes/auxiliares.js';
-import { HASH_LISTA } from '../components/rotas.js';
-import { criarPaginaLista } from './pagina-lista.js';
-import { formatarDataHora } from '../components/formatacao.js';
+import { HASH_LISTA } from '../components/rotas';
+import { formatarDataHora } from '../components/formatacao';
 import { Perfil, Status } from '../domain/constantes';
 import {
   assumirChamado,
@@ -393,28 +392,6 @@ describe('criarPaginaDetalhe: Property 15, clique chama o domínio e grava', () 
         (b) => b.getAttribute('data-acao'),
       );
       expect(botoes).toEqual(botoesDepois);
-    },
-  );
-
-  it.each(CASOS_ACOES)(
-    '$nome: a lista aberta depois mostra o mesmo status e responsável',
-    ({ acao, partida, novoStatus, novoResponsavel }) => {
-      const dependencias = montarCenario();
-      dependencias.sessao.selecionarUsuario(ATENDENTE.nome);
-      const salvo = dependencias.repositorio.salvar(
-        criarChamadoDeTeste(partida),
-      );
-      const { elemento } = criarPaginaDetalhe(
-        { ...dependencias, obterDataAtual: () => DATA_FIXA },
-        salvo.id,
-      );
-      elemento.querySelector(`[data-acao="${acao}"]`).click();
-
-      const lista = criarPaginaLista(dependencias).elemento;
-      const cards = lista.querySelectorAll('.card');
-      expect(cards).toHaveLength(1);
-      expect(lerCampo(cards[0], 'status')).toBe(novoStatus);
-      expect(lerCampo(cards[0], 'responsavel')).toBe(novoResponsavel);
     },
   );
 });

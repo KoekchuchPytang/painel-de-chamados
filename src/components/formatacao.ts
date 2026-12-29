@@ -7,12 +7,8 @@ export const TEXTO_DATA_INDISPONIVEL = 'Data indisponível';
  * Monta o texto a partir das partes de Intl.DateTimeFormat (formatToParts),
  * porque a vírgula entre data e hora varia entre versões do ICU.
  * Valor que não é Date válida devolve "Data indisponível" e nunca lança erro.
- *
- * @param {unknown} data Data a formatar.
- * @param {string} [fusoHorario] Fuso opcional (ex.: 'UTC'); sem ele, usa o fuso local.
- * @returns {string}
  */
-export function formatarDataHora(data, fusoHorario) {
+export function formatarDataHora(data: unknown, fusoHorario?: string): string {
   // Só aceita objetos Date cujo tempo seja um número válido.
   if (!(data instanceof Date) || Number.isNaN(data.getTime())) {
     return TEXTO_DATA_INDISPONIVEL;
@@ -30,7 +26,7 @@ export function formatarDataHora(data, fusoHorario) {
     });
 
     // Transforma a lista de partes em um mapa: { day: '31', month: '12', ... }
-    const partes = {};
+    const partes: Record<string, string> = {};
     for (const parte of formatador.formatToParts(data)) {
       partes[parte.type] = parte.value;
     }

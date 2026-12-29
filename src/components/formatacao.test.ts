@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarDataHora, TEXTO_DATA_INDISPONIVEL } from './formatacao.js';
+import { formatarDataHora, TEXTO_DATA_INDISPONIVEL } from './formatacao';
 
 // Feature: interface, Property 3: Formatação de data pt-BR
 // Validates: Requirements 4.4, 4.5, 12.8, 12.9

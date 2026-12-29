@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { Status } from '../domain/constantes';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
-import { criarCardChamado } from './card-chamado.js';
 import { criarDetalheChamado } from './detalhe-chamado.js';
 
 // Data atual fixa, entregue por parâmetro como na aplicação.
@@ -14,11 +13,8 @@ const RECENTE = new Date('2026-03-09T12:00:00.000Z');
 
 const TEXTO = 'Parado há mais de 3 dias';
 
-// Os dois componentes recebem os mesmos argumentos, então testamos os dois juntos.
-const COMPONENTES = [
-  ['card', criarCardChamado],
-  ['detalhe', criarDetalheChamado],
-];
+// O card agora é React (testado em pagina-lista.test.tsx); aqui fica só o detalhe.
+const COMPONENTES = [['detalhe', criarDetalheChamado]];
 
 describe('aviso de chamado parado', () => {
   it.each(COMPONENTES)('%s mostra o aviso em chamado parado', (_n, criar) => {
@@ -34,14 +30,14 @@ describe('aviso de chamado parado', () => {
     ).toBe(TEXTO);
   });
 
-  it('card não mostra aviso em chamado recente', () => {
+  it('detalhe não mostra aviso em chamado recente', () => {
     const chamado = criarChamadoDeTeste({
       status: Status.EM_ANDAMENTO,
       dataAtualizacao: RECENTE,
     });
-    const card = criarCardChamado(chamado, obterDataAtual);
+    const detalhe = criarDetalheChamado(chamado, obterDataAtual);
 
-    expect(card.querySelector('[data-campo="aviso-parado"]')).toBeNull();
+    expect(detalhe.querySelector('[data-campo="aviso-parado"]')).toBeNull();
   });
 
   it.each([
