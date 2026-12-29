@@ -1,6 +1,4 @@
 // Badges (etiquetas coloridas) de status e prioridade.
-// Substitui o badges.js no React. O badges.js continua existindo só porque o
-// detalhe antigo ainda o usa; ele some junto com a ponte no próximo PR.
 import { PRIORIDADES, Status } from '../domain/constantes';
 
 // Status -> classe de cor. As chaves vêm das constantes do domínio.

@@ -20,22 +20,6 @@ export default [
     },
   },
 
-  // Proíbe HTML em texto nas camadas de interface (evita injeção de HTML/XSS).
-  // Os testes ficam de fora, pois podem inspecionar o HTML gerado.
-  {
-    files: ['src/components/**/*.js', 'src/pages/**/*.js', 'src/main.js'],
-    ignores: ['**/*.test.js'],
-    rules: {
-      'no-restricted-properties': [
-        'error',
-        ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
-          property,
-          message: 'Use textContent ou criarElemento.',
-        })),
-      ],
-    },
-  },
-
   // TypeScript: configuração recomendada (sem regras que exigem informação de tipos),
   // aplicada só aos arquivos .ts e .tsx
   ...tseslint.configs.recommended.map((config) => ({
@@ -52,7 +36,7 @@ export default [
 
   // Proíbe dangerouslySetInnerHTML nos componentes e telas React
   // (texto vindo de pessoas deve ser escapado pelo React).
-  // Os testes ficam de fora, como na regra de innerHTML acima.
+  // Os testes ficam de fora, pois podem inspecionar o HTML gerado.
   {
     files: ['src/components/**/*.tsx', 'src/pages/**/*.tsx', 'src/main.tsx'],
     ignores: ['**/*.test.tsx'],
