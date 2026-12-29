@@ -1,30 +1,26 @@
 // Ordenação de chamados por prioridade e data de criação.
 // Função pura: sem DOM, sem localStorage e sem ler o relógio.
 
-import { PRIORIDADES } from './constantes.js';
+import { PRIORIDADES } from './constantes';
+import type { Chamado } from './modelo-chamado';
 
-/** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
-
-/** @typedef {'maisAntigoPrimeiro' | 'maisRecentePrimeiro'} OrdenacaoPorData */
-
-/**
- * Opções de ordenação por data.
- * @type {{ MAIS_ANTIGO_PRIMEIRO: OrdenacaoPorData, MAIS_RECENTE_PRIMEIRO: OrdenacaoPorData }}
- */
+/** Opções de ordenação por data. */
 export const Ordenacao = {
   MAIS_ANTIGO_PRIMEIRO: 'maisAntigoPrimeiro',
   MAIS_RECENTE_PRIMEIRO: 'maisRecentePrimeiro',
-};
+} as const;
+// União dos valores de Ordenacao: 'maisAntigoPrimeiro' | 'maisRecentePrimeiro'
+export type OrdenacaoPorData = (typeof Ordenacao)[keyof typeof Ordenacao];
 
 /**
  * Ranking da prioridade: é a posição em PRIORIDADES (Baixa=0 ... Crítica=3).
  * Quanto maior o número, mais urgente. Prioridade desconhecida vale -1,
  * ou seja, fica depois de todas as válidas.
- * @param {Chamado} chamado
- * @returns {number}
  */
-function rankingDaPrioridade(chamado) {
-  return PRIORIDADES.indexOf(chamado.prioridade);
+function rankingDaPrioridade(chamado: Chamado): number {
+  // Lista tipada como texto simples, para aceitar prioridades desconhecidas (-1).
+  const prioridades: readonly string[] = PRIORIDADES;
+  return prioridades.indexOf(chamado.prioridade);
 }
 
 /**
@@ -32,12 +28,11 @@ function rankingDaPrioridade(chamado) {
  * No modelo, dataCriacao é um Date (getTime preserva os milissegundos).
  * Texto é aceito para dados serializados (Date.parse).
  * Devolve null se a data for inválida ou de qualquer outro tipo.
- * @param {Chamado} chamado
- * @returns {number | null}
  */
-function milissegundosDaCriacao(chamado) {
-  const data = chamado.dataCriacao;
-  let milissegundos;
+function milissegundosDaCriacao(chamado: Chamado): number | null {
+  // `unknown`: dados serializados podem trazer texto (ou outro tipo) no lugar de Date.
+  const data: unknown = chamado.dataCriacao;
+  let milissegundos: number;
 
   if (data instanceof Date) {
     milissegundos = data.getTime(); // NaN se for um Date inválido
@@ -61,15 +56,11 @@ function milissegundosDaCriacao(chamado) {
  *  3. Empates mantêm a ordem recebida (Array.prototype.sort é estável).
  *
  * Ordenacao ausente ou desconhecida usa MAIS_ANTIGO_PRIMEIRO, sem lançar erro.
- *
- * @param {Chamado[]} chamados
- * @param {OrdenacaoPorData} [ordenacao]
- * @returns {Chamado[]}
  */
 export function ordenarChamados(
-  chamados,
-  ordenacao = Ordenacao.MAIS_ANTIGO_PRIMEIRO,
-) {
+  chamados: Chamado[],
+  ordenacao: OrdenacaoPorData = Ordenacao.MAIS_ANTIGO_PRIMEIRO,
+): Chamado[] {
   // Só o valor "mais recente primeiro" inverte a data; qualquer outro usa o padrão.
   const maisRecentePrimeiro = ordenacao === Ordenacao.MAIS_RECENTE_PRIMEIRO;
 

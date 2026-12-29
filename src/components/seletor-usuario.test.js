@@ -2,8 +2,8 @@
 // Testes do seletor de usuário: opções, seleção inicial, troca e destruição.
 
 import { describe, expect, it, vi } from 'vitest';
-import { criarSessao } from '../session/sessao.js';
-import { LISTA_DE_USUARIOS } from '../session/usuarios-demo.js';
+import { criarSessao } from '../session/sessao';
+import { LISTA_DE_USUARIOS } from '../session/usuarios-demo';
 import { criarArmazenamentoEmMemoria } from '../testes/auxiliares.js';
 import { criarSeletorUsuario } from './seletor-usuario.js';
 

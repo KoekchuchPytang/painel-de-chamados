@@ -1,24 +1,25 @@
 import { describe, it, expect } from 'vitest';
-import { criarRepositorioChamadosLocalStorage } from './repositorio-chamados-local-storage.js';
+import type { Chamado } from '../domain/modelo-chamado';
+import { criarRepositorioChamadosLocalStorage } from './repositorio-chamados-local-storage';
 
 // Armazenamento em memória com a mesma interface do localStorage (sem mocks).
 function criarArmazenamentoEmMemoria() {
-  const dados = new Map();
+  const dados = new Map<string, string>();
   return {
-    getItem(chave) {
-      return dados.has(chave) ? dados.get(chave) : null;
+    getItem(chave: string): string | null {
+      return dados.has(chave) ? (dados.get(chave) as string) : null;
     },
-    setItem(chave, valor) {
+    setItem(chave: string, valor: unknown): void {
       dados.set(chave, String(valor));
     },
-    removeItem(chave) {
+    removeItem(chave: string): void {
       dados.delete(chave);
     },
   };
 }
 
 // Dados de um Chamado válido (sem id); o número varia o conteúdo entre salvamentos.
-function dadosDeChamado(numero) {
+function dadosDeChamado(numero: number): Omit<Chamado, 'id'> {
   const data = new Date(Date.UTC(2024, 4, 10, 14, 30, 0) + numero * 60000);
   return {
     titulo: `Chamado número ${numero}`,
@@ -31,19 +32,24 @@ function dadosDeChamado(numero) {
     dataCriacao: data,
     dataAtualizacao: data,
     comentarios: [],
-  };
+  } as Omit<Chamado, 'id'>;
 }
 
 const QUANTIDADES = [2, 3, 5, 10, 25, 50];
 const REPETICOES = [1, 2, 3, 4, 5];
-const MODOS = [
+const MODOS: Array<[string, boolean]> = [
   ['mesma instância do repositório', false],
   ['nova instância por salvamento', true],
 ];
 
 const CASOS = MODOS.flatMap(([modo, novaInstancia]) =>
   QUANTIDADES.flatMap((quantidade) =>
-    REPETICOES.map((repeticao) => [modo, quantidade, repeticao, novaInstancia]),
+    REPETICOES.map((repeticao): [string, number, number, boolean] => [
+      modo,
+      quantidade,
+      repeticao,
+      novaInstancia,
+    ]),
   ),
 );
 
@@ -55,7 +61,7 @@ describe('Property 14: ids únicos ao salvar', () => {
     (_modo, quantidade, _repeticao, novaInstancia) => {
       const armazenamento = criarArmazenamentoEmMemoria();
       let repositorio = criarRepositorioChamadosLocalStorage(armazenamento);
-      const ids = [];
+      const ids: Array<string | null> = [];
 
       for (let i = 0; i < quantidade; i++) {
         if (novaInstancia) {

@@ -1,41 +1,33 @@
 // Regras de status do Chamado.
 // Funções puras: não acessam DOM, localStorage nem o relógio do sistema.
 
-import { Acao, ORDEM_STATUS, Perfil, Status } from './constantes.js';
-import { permiteAcao } from './permissoes.js';
+import { Acao, ORDEM_STATUS, Perfil, Status } from './constantes';
+import { permiteAcao } from './permissoes';
+import type { Chamado } from './modelo-chamado';
 
-/** @typedef {import('./constantes.js').Perfil} Perfil */
-/** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
+export type ResultadoTransicao = {
+  sucesso: boolean;
+  chamado?: Chamado; // novo objeto, presente somente quando sucesso === true
+  motivo?: string; // mensagem em português, presente somente quando sucesso === false
+};
 
-/**
- * @typedef {Object} ResultadoTransicao
- * @property {boolean} sucesso
- * @property {Chamado} [chamado]   // novo objeto, presente somente quando sucesso === true
- * @property {string} [motivo]     // mensagem em português, presente somente quando sucesso === false
- */
-
-/**
- * @typedef {Object} Usuario
- * @property {string} nome
- * @property {Perfil} perfil
- */
+export type Usuario = {
+  nome: string;
+  perfil: Perfil;
+};
 
 /**
  * Indica se o valor é um Date com data válida.
- * @param {unknown} valor
- * @returns {boolean}
  */
-function ehDataValida(valor) {
+function ehDataValida(valor: unknown): valor is Date {
   return valor instanceof Date && !Number.isNaN(valor.getTime());
 }
 
 /**
  * Monta o motivo de recusa por falta de permissão.
- * @param {unknown} perfil
- * @param {string} descricaoAcao ação em português, ex.: "mudar o status"
- * @returns {string}
+ * `descricaoAcao` é a ação em português, ex.: "mudar o status".
  */
-function motivoSemPermissao(perfil, descricaoAcao) {
+function motivoSemPermissao(perfil: unknown, descricaoAcao: string): string {
   if (perfil !== Perfil.SOLICITANTE && perfil !== Perfil.ATENDENTE) {
     return `Perfil inválido ou ausente. Informe "${Perfil.SOLICITANTE}" ou "${Perfil.ATENDENTE}" para ${descricaoAcao}.`;
   }
@@ -50,13 +42,15 @@ function motivoSemPermissao(perfil, descricaoAcao) {
  * A permissão do perfil é checada antes de qualquer regra de transição, de Fechado ou de comentário.
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  *
- * @param {Chamado} chamado
- * @param {import('./constantes.js').Status} statusDestino
- * @param {Perfil} perfil  somente o Atendente pode mudar o status ou fechar
- * @param {Date} dataAtual data usada como última atualização
- * @returns {ResultadoTransicao}
+ * Somente o Atendente pode mudar o status ou fechar.
+ * `dataAtual` é a data usada como última atualização.
  */
-export function mudarStatus(chamado, statusDestino, perfil, dataAtual) {
+export function mudarStatus(
+  chamado: Chamado,
+  statusDestino: Status,
+  perfil: Perfil,
+  dataAtual: Date,
+): ResultadoTransicao {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }
@@ -124,12 +118,13 @@ export function mudarStatus(chamado, statusDestino, perfil, dataAtual) {
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  * O perfil vem somente de `usuario.perfil` e é checado antes das demais regras.
  *
- * @param {Chamado} chamado
- * @param {Usuario} usuario quem assume o Chamado
- * @param {Date} dataAtual data usada como última atualização
- * @returns {ResultadoTransicao}
+ * `usuario` é quem assume o Chamado; `dataAtual` é a data usada como última atualização.
  */
-export function assumirChamado(chamado, usuario, dataAtual) {
+export function assumirChamado(
+  chamado: Chamado,
+  usuario: Usuario,
+  dataAtual: Date,
+): ResultadoTransicao {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }
@@ -184,12 +179,14 @@ export function assumirChamado(chamado, usuario, dataAtual) {
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  * A permissão do perfil é checada antes das regras de Fechado e de status.
  *
- * @param {Chamado} chamado
- * @param {Perfil} perfil  somente o Atendente pode reabrir
- * @param {Date} dataAtual data usada como última atualização
- * @returns {ResultadoTransicao}
+ * Somente o Atendente pode reabrir.
+ * `dataAtual` é a data usada como última atualização.
  */
-export function reabrirChamado(chamado, perfil, dataAtual) {
+export function reabrirChamado(
+  chamado: Chamado,
+  perfil: Perfil,
+  dataAtual: Date,
+): ResultadoTransicao {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }

@@ -6,7 +6,7 @@ import {
   CATEGORIAS,
   PRIORIDADES,
   Acao,
-} from './constantes.js';
+} from './constantes';
 
 describe('constantes do domínio', () => {
   it('Perfil tem os valores esperados', () => {

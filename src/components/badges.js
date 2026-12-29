@@ -1,4 +1,4 @@
-import { PRIORIDADES, Status } from '../domain/constantes.js';
+import { PRIORIDADES, Status } from '../domain/constantes';
 import { criarElemento } from './elemento.js';
 
 // Mapa de status -> classe de cor. As chaves vêm das constantes do domínio,
@@ -42,7 +42,7 @@ function criarBadge(mapaClasses, valor) {
  * Badge de status: <span class="badge badge-status-<x>">texto</span>.
  * O texto é o próprio valor de Status. Valor fora do domínio: só a classe "badge",
  * com o texto recebido (ou vazio para undefined, null e ''). Nunca lança.
- * @param {import('../domain/constantes.js').Status} status
+ * @param {import('../domain/constantes').Status} status
  * @returns {HTMLElement}
  */
 export function criarBadgeStatus(status) {
@@ -52,7 +52,7 @@ export function criarBadgeStatus(status) {
 /**
  * Badge de prioridade: <span class="badge badge-prioridade-<x>">texto</span>.
  * Mesmas regras do badge de status.
- * @param {import('../domain/constantes.js').Prioridade} prioridade
+ * @param {import('../domain/constantes').Prioridade} prioridade
  * @returns {HTMLElement}
  */
 export function criarBadgePrioridade(prioridade) {

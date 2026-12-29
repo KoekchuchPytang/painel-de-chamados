@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Perfil } from '../domain/constantes.js';
-import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
+import { Perfil } from '../domain/constantes';
+import { LISTA_DE_USUARIOS } from './usuarios-demo';
 
 describe('LISTA_DE_USUARIOS', () => {
   it('tem ao menos 2 Solicitantes', () => {
@@ -20,13 +20,13 @@ describe('LISTA_DE_USUARIOS', () => {
   it('inclui Ana como Solicitante', () => {
     const ana = LISTA_DE_USUARIOS.find((u) => u.nome === 'Ana');
     expect(ana).toBeDefined();
-    expect(ana.perfil).toBe(Perfil.SOLICITANTE);
+    expect(ana?.perfil).toBe(Perfil.SOLICITANTE);
   });
 
   it('inclui Carlos como Atendente', () => {
     const carlos = LISTA_DE_USUARIOS.find((u) => u.nome === 'Carlos');
     expect(carlos).toBeDefined();
-    expect(carlos.perfil).toBe(Perfil.ATENDENTE);
+    expect(carlos?.perfil).toBe(Perfil.ATENDENTE);
   });
 
   it('tem nomes não vazios', () => {

@@ -2,8 +2,8 @@ import { criarCasca } from '../components/casca.js';
 import { iniciarRoteador } from './roteador.js';
 
 /**
- * @typedef {import('../services/repositorio-chamados.js').RepositorioChamados} RepositorioChamados
- * @typedef {ReturnType<typeof import('../session/sessao.js').criarSessao>} Sessao
+ * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados
+ * @typedef {ReturnType<typeof import('../session/sessao').criarSessao>} Sessao
  */
 
 /**

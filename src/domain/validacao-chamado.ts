@@ -1,28 +1,23 @@
 // Validação dos dados de um Chamado.
 // Funções puras: não lançam exceção, não mutam a entrada e não acessam DOM nem localStorage.
 
-import { CATEGORIAS, PRIORIDADES } from './constantes.js';
+import { CATEGORIAS, PRIORIDADES } from './constantes';
 
-/** @typedef {import('./modelo-chamado.js').Erro} Erro */
-/** @typedef {import('./modelo-chamado.js').DadosNovoChamado} DadosNovoChamado */
+import type { DadosNovoChamado, Erro } from './modelo-chamado';
 
 const TAMANHO_MINIMO_TITULO = 5;
 
 /**
  * Indica se o valor está ausente (indefinido ou nulo).
- * @param {unknown} valor
- * @returns {boolean}
  */
-function estaAusente(valor) {
+function estaAusente(valor: unknown): boolean {
   return valor === undefined || valor === null;
 }
 
 /**
  * Valida o título: obrigatório, texto e com ao menos 5 caracteres após `trim`.
- * @param {unknown} titulo
- * @returns {Erro|null}
  */
-export function validarTitulo(titulo) {
+export function validarTitulo(titulo: unknown): Erro | null {
   if (estaAusente(titulo)) {
     return { campo: 'titulo', mensagem: 'O título é obrigatório.' };
   }
@@ -44,10 +39,8 @@ export function validarTitulo(titulo) {
 
 /**
  * Valida a descrição: obrigatória e texto. O `trim` remove espaços, tabs e quebras de linha.
- * @param {unknown} descricao
- * @returns {Erro|null}
  */
-export function validarDescricao(descricao) {
+export function validarDescricao(descricao: unknown): Erro | null {
   if (estaAusente(descricao)) {
     return { campo: 'descricao', mensagem: 'A descrição é obrigatória.' };
   }
@@ -62,13 +55,11 @@ export function validarDescricao(descricao) {
 
 /**
  * Valida a categoria: deve ser idêntica a um valor de CATEGORIAS.
- * @param {unknown} categoria
- * @returns {Erro|null}
  */
-export function validarCategoria(categoria) {
+export function validarCategoria(categoria: unknown): Erro | null {
   if (
     typeof categoria === 'string' &&
-    CATEGORIAS.includes(/** @type {any} */ (categoria))
+    (CATEGORIAS as readonly string[]).includes(categoria)
   ) {
     return null;
   }
@@ -80,13 +71,11 @@ export function validarCategoria(categoria) {
 
 /**
  * Valida a prioridade: deve ser idêntica a um valor de PRIORIDADES.
- * @param {unknown} prioridade
- * @returns {Erro|null}
  */
-export function validarPrioridade(prioridade) {
+export function validarPrioridade(prioridade: unknown): Erro | null {
   if (
     typeof prioridade === 'string' &&
-    PRIORIDADES.includes(/** @type {any} */ (prioridade))
+    (PRIORIDADES as readonly string[]).includes(prioridade)
   ) {
     return null;
   }
@@ -98,10 +87,8 @@ export function validarPrioridade(prioridade) {
 
 /**
  * Valida o solicitante: texto com ao menos 1 caractere após `trim`.
- * @param {unknown} solicitante
- * @returns {Erro|null}
  */
-export function validarSolicitante(solicitante) {
+export function validarSolicitante(solicitante: unknown): Erro | null {
   if (typeof solicitante !== 'string' || solicitante.trim().length === 0) {
     return {
       campo: 'solicitante',
@@ -114,14 +101,13 @@ export function validarSolicitante(solicitante) {
 /**
  * Valida todos os campos de um novo Chamado, sem parar no primeiro erro.
  * Devolve exatamente um erro por campo inválido; lista vazia quando tudo é válido.
- * @param {DadosNovoChamado} dados
- * @returns {Erro[]}
  */
-export function validarChamado(dados) {
+export function validarChamado(dados: DadosNovoChamado): Erro[] {
   // Dados ausentes ou que não são objeto são tratados como objeto sem campos.
-  const origem = dados !== null && typeof dados === 'object' ? dados : {};
-  const { titulo, descricao, categoria, prioridade, solicitante } =
-    /** @type {any} */ (origem);
+  // O tipo Partial<Record<...>> permite ler os campos sem supor que existem.
+  const origem: Partial<Record<string, unknown>> =
+    dados !== null && typeof dados === 'object' ? dados : {};
+  const { titulo, descricao, categoria, prioridade, solicitante } = origem;
 
   return [
     validarTitulo(titulo),
@@ -129,5 +115,5 @@ export function validarChamado(dados) {
     validarCategoria(categoria),
     validarPrioridade(prioridade),
     validarSolicitante(solicitante),
-  ].filter((erro) => erro !== null);
+  ].filter((erro): erro is Erro => erro !== null);
 }

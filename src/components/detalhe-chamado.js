@@ -28,7 +28,7 @@ function criarLinhaDoDetalhe(rotulo, campo, valor) {
  * responsável ("Sem responsável" quando null), datas de criação e atualização
  * e "Comentários: N". Não tem campo nem botão de comentar.
  * Se o chamado estiver parado, mostra o aviso "Parado há mais de 3 dias" abaixo do título.
- * @param {import('../domain/modelo-chamado.js').Chamado} chamado
+ * @param {import('../domain/modelo-chamado').Chamado} chamado
  * @param {() => Date} [obterDataAtual] devolve a data atual; sem ela, não há aviso
  * @returns {HTMLElement}
  */

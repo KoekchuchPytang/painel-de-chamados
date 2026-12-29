@@ -3,8 +3,8 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { criarBarraControles } from './barra-controles.js';
-import { FILTROS_VAZIOS } from '../domain/filtragem-chamados.js';
-import { Ordenacao } from '../domain/ordenacao-chamados.js';
+import { FILTROS_VAZIOS } from '../domain/filtragem-chamados';
+import { Ordenacao } from '../domain/ordenacao-chamados';
 
 /** Estado inicial padrão da página de lista. */
 function estadoPadrao() {

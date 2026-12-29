@@ -2,7 +2,7 @@
 // O header tem título, navegação, seletor de usuário e a mensagem de perfil.
 // O main (um só) recebe a página escolhida pelo roteador.
 
-import { Perfil } from '../domain/constantes.js';
+import { Perfil } from '../domain/constantes';
 import { criarElemento } from './elemento.js';
 import { HASH_LISTA, HASH_NOVO, HASH_RESUMO } from './rotas.js';
 import { criarSeletorUsuario } from './seletor-usuario.js';
@@ -14,7 +14,7 @@ const MENSAGEM_SOLICITANTE =
 /**
  * Cria a casca da aplicação.
  *
- * @param {{ sessao: ReturnType<typeof import('../session/sessao.js').criarSessao> }} parametros
+ * @param {{ sessao: ReturnType<typeof import('../session/sessao').criarSessao> }} parametros
  * @returns {{ elemento: HTMLElement, areaPrincipal: HTMLElement, destruir: () => void }}
  *   `areaPrincipal` é o `<main id="conteudo">`, onde o roteador coloca a página.
  *   `destruir` cancela a assinatura do seletor e a da mensagem de perfil.

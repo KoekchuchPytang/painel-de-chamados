@@ -2,10 +2,10 @@
 // Testes da Property 14: as ações visíveis dependem só do status e de podeExecutar.
 
 import { describe, expect, it, vi } from 'vitest';
-import { Acao, Status } from '../domain/constantes.js';
-import * as regrasStatus from '../domain/regras-status.js';
-import { criarSessao } from '../session/sessao.js';
-import { LISTA_DE_USUARIOS } from '../session/usuarios-demo.js';
+import { Acao, Status } from '../domain/constantes';
+import * as regrasStatus from '../domain/regras-status';
+import { criarSessao } from '../session/sessao';
+import { LISTA_DE_USUARIOS } from '../session/usuarios-demo';
 import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,
@@ -17,7 +17,7 @@ import {
 } from './acoes-status.js';
 
 // Espiões nas funções do domínio: o componente nunca deve chamá-las.
-vi.mock('../domain/regras-status.js', async (importarOriginal) => {
+vi.mock('../domain/regras-status', async (importarOriginal) => {
   const original = await importarOriginal();
   return {
     ...original,

@@ -3,23 +3,31 @@
 
 import { describe, expect, it } from 'vitest';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
-import { Ordenacao, ordenarChamados } from './ordenacao-chamados.js';
+import type { Chamado } from './modelo-chamado';
+import { Ordenacao, ordenarChamados } from './ordenacao-chamados';
+import type { OrdenacaoPorData } from './ordenacao-chamados';
 
 const ANTIGO = Ordenacao.MAIS_ANTIGO_PRIMEIRO;
 const RECENTE = Ordenacao.MAIS_RECENTE_PRIMEIRO;
 
 // Atalho: monta um chamado só com id, prioridade e data de criação.
-function chamado(id, prioridade, criacao, extras = {}) {
+function chamado(
+  id: string,
+  prioridade: unknown,
+  criacao: string,
+  extras: Record<string, unknown> = {},
+): Chamado {
+  // O cast permite prioridade e dados fora do tipo (casos inválidos de propósito).
   return criarChamadoDeTeste({
     id,
     prioridade,
     dataCriacao: new Date(criacao),
     ...extras,
-  });
+  } as Partial<Chamado>);
 }
 
 // Pega só os ids, para comparar a ordem de forma legível.
-function ids(lista) {
+function ids(lista: Chamado[]): Array<string | null> {
   return lista.map((item) => item.id);
 }
 
@@ -70,7 +78,7 @@ describe('ordenarChamados: prioridade antes da data e data dentro da prioridade'
     },
   );
 
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
@@ -82,10 +90,9 @@ describe('ordenarChamados: prioridade antes da data e data dentro da prioridade'
         chamado('baixa-antiga', 'Baixa', '2020-01-01T00:00:00Z'),
         chamado('critica-recente', 'Crítica', '2030-01-01T00:00:00Z'),
       ];
-      expect(ids(ordenarChamados(lista, ordenacao))).toEqual([
-        'critica-recente',
-        'baixa-antiga',
-      ]);
+      expect(
+        ids(ordenarChamados(lista, ordenacao as OrdenacaoPorData)),
+      ).toEqual(['critica-recente', 'baixa-antiga']);
     },
   );
 
@@ -142,7 +149,7 @@ describe('ordenarChamados: dataCriacao e não dataAtualizacao', () => {
 });
 
 describe('ordenarChamados: empates mantêm a ordem recebida', () => {
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
@@ -155,11 +162,9 @@ describe('ordenarChamados: empates mantêm a ordem recebida', () => {
         chamado('t1', 'Alta', '2025-01-01T00:00:00Z'),
         chamado('t2', 'Alta', '2025-01-01T00:00:00Z'),
       ];
-      expect(ids(ordenarChamados(lista, ordenacao))).toEqual([
-        't3',
-        't1',
-        't2',
-      ]);
+      expect(
+        ids(ordenarChamados(lista, ordenacao as OrdenacaoPorData)),
+      ).toEqual(['t3', 't1', 't2']);
     },
   );
 
@@ -249,7 +254,7 @@ describe('ordenarChamados: prioridade desconhecida e data inválida ficam no fim
         criarChamadoDeTeste({
           id: 'invalida',
           prioridade: 'Alta',
-          dataCriacao: dataInvalida,
+          dataCriacao: dataInvalida as unknown as Date,
         }),
         chamado('valida', 'Alta', '2025-01-01T00:00:00Z'),
       ];
@@ -300,14 +305,17 @@ describe('ordenarChamados: prioridade desconhecida e data inválida ficam no fim
 });
 
 describe('ordenarChamados: ordenação ausente ou desconhecida', () => {
-  it.each([
+  it.each<[string, unknown]>([
     ['undefined', undefined],
     ['texto desconhecido', 'invalida'],
     ['texto vazio', ''],
     ['null', null],
     ['número', 42],
   ])('%s usa mais antigo primeiro, sem lançar erro', (_nome, ordenacao) => {
-    const resultado = ordenarChamados(listaMisturada(), ordenacao);
+    const resultado = ordenarChamados(
+      listaMisturada(),
+      ordenacao as OrdenacaoPorData,
+    );
     expect(ids(resultado)).toEqual(
       ids(ordenarChamados(listaMisturada(), ANTIGO)),
     );
@@ -321,33 +329,33 @@ describe('ordenarChamados: ordenação ausente ou desconhecida', () => {
 });
 
 describe('ordenarChamados: listas pequenas', () => {
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
     ['ordenação ausente', undefined],
   ])('lista vazia devolve lista vazia nova (%s)', (_nome, ordenacao) => {
-    const entrada = [];
-    const resultado = ordenarChamados(entrada, ordenacao);
+    const entrada: Chamado[] = [];
+    const resultado = ordenarChamados(entrada, ordenacao as OrdenacaoPorData);
     expect(resultado).toEqual([]);
     expect(resultado).not.toBe(entrada);
   });
 
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
     ['ordenação ausente', undefined],
   ])('um elemento devolve esse elemento (%s)', (_nome, ordenacao) => {
     const unico = chamado('unico', 'Alta', '2025-01-01T00:00:00Z');
-    const resultado = ordenarChamados([unico], ordenacao);
+    const resultado = ordenarChamados([unico], ordenacao as OrdenacaoPorData);
     expect(resultado).toEqual([unico]);
     expect(resultado[0]).toBe(unico);
   });
 });
 
 describe('ordenarChamados: pureza, integridade e idempotência', () => {
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
@@ -358,7 +366,7 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
       const entrada = listaMisturada();
       const idsAntes = ids(entrada);
 
-      const resultado = ordenarChamados(entrada, ordenacao);
+      const resultado = ordenarChamados(entrada, ordenacao as OrdenacaoPorData);
 
       expect(resultado).not.toBe(entrada);
       expect(ids(entrada)).toEqual(idsAntes);
@@ -378,7 +386,7 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
     },
   );
 
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
@@ -391,13 +399,13 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
         chamado('prioridade-ruim', 'Urgente', '2025-01-01T00:00:00Z'),
         chamado('data-ruim', 'Alta', 'lixo'),
       ];
-      const resultado = ordenarChamados(entrada, ordenacao);
+      const resultado = ordenarChamados(entrada, ordenacao as OrdenacaoPorData);
       expect(resultado).toHaveLength(entrada.length);
       expect([...ids(resultado)].sort()).toEqual([...ids(entrada)].sort());
     },
   );
 
-  it.each([
+  it.each<[string, unknown]>([
     ['mais antigo primeiro', ANTIGO],
     ['mais recente primeiro', RECENTE],
     ['ordenação desconhecida', 'invalida'],
@@ -409,8 +417,8 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
       chamado('data-ruim', 'Alta', 'lixo'),
       chamado('empate-1', 'Média', '2025-01-10T00:00:00Z'),
     ];
-    const uma = ordenarChamados(entrada, ordenacao);
-    const duas = ordenarChamados(uma, ordenacao);
+    const uma = ordenarChamados(entrada, ordenacao as OrdenacaoPorData);
+    const duas = ordenarChamados(uma, ordenacao as OrdenacaoPorData);
     expect(ids(duas)).toEqual(ids(uma));
   });
 });
@@ -420,7 +428,7 @@ describe('ordenarChamados: pureza, integridade e idempotência', () => {
 
 // Congela o objeto e tudo que há dentro dele. Em módulo ES (modo estrito),
 // qualquer tentativa de alterar um objeto congelado lança erro.
-function congelarProfundo(valor) {
+function congelarProfundo(valor: unknown): unknown {
   if (valor !== null && typeof valor === 'object' && !Object.isFrozen(valor)) {
     Object.freeze(valor);
     Object.values(valor).forEach(congelarProfundo);
@@ -430,7 +438,9 @@ function congelarProfundo(valor) {
 
 // Casos fixos: [descrição, função que monta a lista, ordenação].
 // A lista começa fora de ordem, então ordenar de verdade mudaria a posição dos itens.
-const casosDePurezaDaOrdenacao = [
+const casosDePurezaDaOrdenacao: Array<
+  [string, () => Chamado[], OrdenacaoPorData]
+> = [
   [
     'mais antigo primeiro',
     () => [
@@ -462,7 +472,7 @@ describe('ordenarChamados é pura (Property 11)', () => {
 
       // Entrada congelada: sort direto na lista recebida lançaria erro.
       congelarProfundo(lista);
-      ordenarChamados(lista, ordenacao);
+      ordenarChamados(lista, ordenacao as OrdenacaoPorData);
 
       expect(lista).toEqual(listaAntes);
     },
@@ -472,7 +482,7 @@ describe('ordenarChamados é pura (Property 11)', () => {
     'devolve uma lista diferente por identidade: %s',
     (_descricao, montarLista, ordenacao) => {
       const lista = montarLista();
-      const resultado = ordenarChamados(lista, ordenacao);
+      const resultado = ordenarChamados(lista, ordenacao as OrdenacaoPorData);
       expect(resultado).not.toBe(lista);
     },
   );
@@ -481,8 +491,8 @@ describe('ordenarChamados é pura (Property 11)', () => {
     'duas chamadas com as mesmas entradas dão resultados iguais: %s',
     (_descricao, montarLista, ordenacao) => {
       const lista = montarLista();
-      const primeiro = ordenarChamados(lista, ordenacao);
-      const segundo = ordenarChamados(lista, ordenacao);
+      const primeiro = ordenarChamados(lista, ordenacao as OrdenacaoPorData);
+      const segundo = ordenarChamados(lista, ordenacao as OrdenacaoPorData);
       expect(segundo).toEqual(primeiro);
       expect(segundo).not.toBe(primeiro);
     },

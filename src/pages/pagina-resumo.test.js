@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { criarPaginaResumo } from './pagina-resumo.js';
-import { Status } from '../domain/constantes.js';
+import { Status } from '../domain/constantes';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
 
 /** Repositório falso: devolve a lista informada ou lança erro. */

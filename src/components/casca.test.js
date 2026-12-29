@@ -2,9 +2,9 @@
 // Testes da casca: estrutura fixa, mensagem de perfil (Property 17) e destruição.
 
 import { describe, expect, it, vi } from 'vitest';
-import { Perfil } from '../domain/constantes.js';
-import { criarSessao } from '../session/sessao.js';
-import { LISTA_DE_USUARIOS } from '../session/usuarios-demo.js';
+import { Perfil } from '../domain/constantes';
+import { criarSessao } from '../session/sessao';
+import { LISTA_DE_USUARIOS } from '../session/usuarios-demo';
 import { criarArmazenamentoEmMemoria } from '../testes/auxiliares.js';
 import { criarCasca } from './casca.js';
 

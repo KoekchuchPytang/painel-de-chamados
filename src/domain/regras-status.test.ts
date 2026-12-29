@@ -1,10 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import {
-  mudarStatus,
-  assumirChamado,
-  reabrirChamado,
-} from './regras-status.js';
-import { ORDEM_STATUS, Perfil, Status } from './constantes.js';
+import { mudarStatus, assumirChamado, reabrirChamado } from './regras-status';
+import { ORDEM_STATUS, Perfil, Status } from './constantes';
+import type { Chamado } from './modelo-chamado';
+import type { ResultadoTransicao, Usuario } from './regras-status';
 
 const DATA_CRIACAO = new Date('2024-05-10T14:30:00.000Z');
 const DATA_ATUAL = new Date('2024-05-11T09:00:00.000Z');
@@ -16,7 +14,8 @@ const COMENTARIO = {
 };
 
 // Monta um Chamado completo; `sobrescritas` altera apenas os campos do teste.
-function chamadoCom(sobrescritas = {}) {
+function chamadoCom(sobrescritas: Record<string, unknown> = {}): Chamado {
+  // O cast permite campos de teste fora do tipo (por exemplo, id numérico ou dados inválidos).
   return {
     id: 1,
     titulo: 'Impressora sem toner',
@@ -30,10 +29,10 @@ function chamadoCom(sobrescritas = {}) {
     dataAtualizacao: DATA_CRIACAO,
     comentarios: [],
     ...sobrescritas,
-  };
+  } as unknown as Chamado;
 }
 
-const DATAS_INVALIDAS = [
+const DATAS_INVALIDAS: Array<[string, unknown]> = [
   ['ausente', undefined],
   ['nula', null],
   ['texto', '2024-05-11'],
@@ -57,9 +56,9 @@ describe('mudarStatus', () => {
     );
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.status).toBe(Status.RESOLVIDO);
-    expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
-    expect(resultado.chamado.comentarios).toEqual([COMENTARIO]);
+    expect(resultado.chamado!.status).toBe(Status.RESOLVIDO);
+    expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
+    expect(resultado.chamado!.comentarios).toEqual([COMENTARIO]);
     expect(chamado.status).toBe(Status.EM_ANDAMENTO);
   });
 
@@ -78,8 +77,8 @@ describe('mudarStatus', () => {
     );
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.status).toBe(Status.FECHADO);
-    expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
+    expect(resultado.chamado!.status).toBe(Status.FECHADO);
+    expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
   });
 
   it.each(DATAS_INVALIDAS)(
@@ -90,7 +89,7 @@ describe('mudarStatus', () => {
           chamadoCom({ status: Status.RESOLVIDO }),
           Status.FECHADO,
           Perfil.ATENDENTE,
-          dataAtual,
+          dataAtual as Date,
         ),
       ).toThrow('A data atual é obrigatória e deve ser uma data válida.');
     },
@@ -105,9 +104,9 @@ describe('assumirChamado', () => {
     const resultado = assumirChamado(chamado, usuario, DATA_ATUAL);
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
-    expect(resultado.chamado.responsavel).toBe('Bruno');
-    expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
+    expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
+    expect(resultado.chamado!.responsavel).toBe('Bruno');
+    expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
     expect(chamado.status).toBe(Status.ABERTO);
     expect(chamado.responsavel).toBeNull();
   });
@@ -119,7 +118,7 @@ describe('assumirChamado', () => {
         assumirChamado(
           chamadoCom(),
           { nome: 'Bruno', perfil: Perfil.ATENDENTE },
-          dataAtual,
+          dataAtual as Date,
         ),
       ).toThrow('A data atual é obrigatória e deve ser uma data válida.');
     },
@@ -137,11 +136,11 @@ describe('reabrirChamado', () => {
     const resultado = reabrirChamado(chamado, Perfil.ATENDENTE, DATA_ATUAL);
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
-    expect(resultado.chamado.responsavel).toBe('Bruno');
-    expect(resultado.chamado.comentarios).toEqual([COMENTARIO]);
-    expect(resultado.chamado.dataCriacao).toEqual(DATA_CRIACAO);
-    expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
+    expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
+    expect(resultado.chamado!.responsavel).toBe('Bruno');
+    expect(resultado.chamado!.comentarios).toEqual([COMENTARIO]);
+    expect(resultado.chamado!.dataCriacao).toEqual(DATA_CRIACAO);
+    expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
     expect(chamado.status).toBe(Status.RESOLVIDO);
   });
 
@@ -152,7 +151,7 @@ describe('reabrirChamado', () => {
         reabrirChamado(
           chamadoCom({ status: Status.RESOLVIDO }),
           Perfil.ATENDENTE,
-          dataAtual,
+          dataAtual as Date,
         ),
       ).toThrow('A data atual é obrigatória e deve ser uma data válida.');
     },
@@ -161,7 +160,7 @@ describe('reabrirChamado', () => {
 
 // Feature: dominio-e-dados, Property 6: resolver um chamado Em andamento exige ao menos um comentário, e só isso decide essa regra
 describe('Property 6: resolver exige ao menos um comentário', () => {
-  const SEM_COMENTARIO = [
+  const SEM_COMENTARIO: Array<[string, Record<string, unknown>]> = [
     ['lista vazia', { comentarios: [] }],
     ['campo ausente', { comentarios: undefined }],
     ['nulo', { comentarios: null }],
@@ -170,7 +169,7 @@ describe('Property 6: resolver exige ao menos um comentário', () => {
     ['objeto (não lista)', { comentarios: { length: 2 } }],
   ];
 
-  const COM_COMENTARIO = [
+  const COM_COMENTARIO: Array<[string, unknown]> = [
     ['um comentário', [COMENTARIO]],
     [
       'vários comentários',
@@ -179,7 +178,7 @@ describe('Property 6: resolver exige ao menos um comentário', () => {
   ];
 
   // Variações dos demais campos, que não podem influenciar a regra.
-  const OUTROS_CAMPOS = [
+  const OUTROS_CAMPOS: Array<[string, Record<string, unknown>]> = [
     ['sem responsável', { responsavel: null, prioridade: 'Baixa' }],
     ['com responsável', { responsavel: 'Bruno', prioridade: 'Alta' }],
     [
@@ -188,7 +187,7 @@ describe('Property 6: resolver exige ao menos um comentário', () => {
     ],
   ];
 
-  function resolver(sobrescritas) {
+  function resolver(sobrescritas: Record<string, unknown>) {
     return mudarStatus(
       chamadoCom({ status: Status.EM_ANDAMENTO, ...sobrescritas }),
       Status.RESOLVIDO,
@@ -215,8 +214,8 @@ describe('Property 6: resolver exige ao menos um comentário', () => {
         const resultado = resolver({ ...outros, comentarios });
 
         expect(resultado.sucesso).toBe(true);
-        expect(resultado.chamado.status).toBe(Status.RESOLVIDO);
-        expect(resultado.chamado.comentarios).toEqual(comentarios);
+        expect(resultado.chamado!.status).toBe(Status.RESOLVIDO);
+        expect(resultado.chamado!.comentarios).toEqual(comentarios);
       },
     );
   });
@@ -224,7 +223,7 @@ describe('Property 6: resolver exige ao menos um comentário', () => {
 
 // Feature: dominio-e-dados, Property 7: a transição só é aceita quando o destino é o próximo da ordem, ou é a reabertura de um Resolvido
 describe('Property 7: ordem das transições de status', () => {
-  const DESTINOS_FORA_DE_STATUS = [
+  const DESTINOS_FORA_DE_STATUS: Array<[string, unknown]> = [
     ['texto desconhecido', 'Cancelado'],
     ['caixa diferente', 'aberto'],
     ['texto vazio', ''],
@@ -235,11 +234,11 @@ describe('Property 7: ordem das transições de status', () => {
 
   // Todos os pares (origem, destino) entre os 4 status.
   const PARES = ORDEM_STATUS.flatMap((origem) =>
-    ORDEM_STATUS.map((destino) => [origem, destino]),
+    ORDEM_STATUS.map((destino): [Status, Status] => [origem, destino]),
   );
 
   // Chamado com comentário, para que a regra de resolver não interfira na ordem.
-  function chamadoNoStatus(status) {
+  function chamadoNoStatus(status: Status) {
     return chamadoCom({
       status,
       responsavel: 'Bruno',
@@ -247,7 +246,7 @@ describe('Property 7: ordem das transições de status', () => {
     });
   }
 
-  function ehProximo(origem, destino) {
+  function ehProximo(origem: Status, destino: Status) {
     return ORDEM_STATUS.indexOf(destino) === ORDEM_STATUS.indexOf(origem) + 1;
   }
 
@@ -265,7 +264,7 @@ describe('Property 7: ordem das transições de status', () => {
 
       expect(resultado.sucesso).toBe(ehProximo(origem, destino));
       if (resultado.sucesso) {
-        expect(resultado.chamado.status).toBe(destino);
+        expect(resultado.chamado!.status).toBe(destino);
       } else {
         expect(resultado.chamado).toBeUndefined();
         expect(typeof resultado.motivo).toBe('string');
@@ -280,7 +279,7 @@ describe('Property 7: ordem das transições de status', () => {
       (_descricao, destino) => {
         const resultado = mudarStatus(
           chamadoNoStatus(origem),
-          destino,
+          destino as Status,
           Perfil.ATENDENTE,
           DATA_ATUAL,
         );
@@ -300,7 +299,7 @@ describe('Property 7: ordem das transições de status', () => {
 
       expect(resultado.sucesso).toBe(origem === Status.RESOLVIDO);
       if (resultado.sucesso) {
-        expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
+        expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
       } else {
         expect(resultado.chamado).toBeUndefined();
       }
@@ -321,21 +320,24 @@ describe('Property 7: ordem das transições de status', () => {
 
 // Feature: dominio-e-dados, Property 8: um chamado Fechado nunca muda de status nem é reaberto, para nenhum perfil
 describe('Property 8: Fechado é definitivo', () => {
-  const PERFIS = [
+  const PERFIS: Array<[string, unknown]> = [
     ['Solicitante', Perfil.SOLICITANTE],
     ['Atendente', Perfil.ATENDENTE],
   ];
 
   // Os 4 status válidos e alguns destinos fora de Status.
-  const DESTINOS = [
-    ...ORDEM_STATUS.map((status) => [`status ${status}`, status]),
+  const DESTINOS: Array<[string, unknown]> = [
+    ...ORDEM_STATUS.map((status): [string, unknown] => [
+      `status ${status}`,
+      status,
+    ]),
     ['texto desconhecido', 'Cancelado'],
     ['ausente', undefined],
     ['nulo', null],
   ];
 
   // Chamados Fechados com e sem comentários e responsável.
-  const CHAMADOS_FECHADOS = [
+  const CHAMADOS_FECHADOS: Array<[string, Chamado]> = [
     ['sem comentários', chamadoCom({ status: Status.FECHADO })],
     [
       'com comentário e responsável',
@@ -352,7 +354,12 @@ describe('Property 8: Fechado é definitivo', () => {
       it.each(DESTINOS)(
         'mudarStatus recusa o destino: %s',
         (_descricao, destino) => {
-          const resultado = mudarStatus(chamado, destino, perfil, DATA_ATUAL);
+          const resultado = mudarStatus(
+            chamado,
+            destino as Status,
+            perfil as Perfil,
+            DATA_ATUAL,
+          );
 
           expect(resultado.sucesso).toBe(false);
           expect(resultado.chamado).toBeUndefined();
@@ -362,7 +369,7 @@ describe('Property 8: Fechado é definitivo', () => {
       );
 
       it('reabrirChamado recusa a reabertura', () => {
-        const resultado = reabrirChamado(chamado, perfil, DATA_ATUAL);
+        const resultado = reabrirChamado(chamado, perfil as Perfil, DATA_ATUAL);
 
         expect(resultado.sucesso).toBe(false);
         expect(resultado.chamado).toBeUndefined();
@@ -377,7 +384,7 @@ describe('Property 8: Fechado é definitivo', () => {
       (_descricao, destino) => {
         const resultado = mudarStatus(
           chamado,
-          destino,
+          destino as Status,
           Perfil.ATENDENTE,
           DATA_ATUAL,
         );
@@ -397,7 +404,7 @@ describe('Property 8: Fechado é definitivo', () => {
 
 // Feature: dominio-e-dados, Property 9: reabrir só é aceito para um Chamado Resolvido e por um Atendente, e o resultado preserva responsável, comentários e data de criação
 describe('Property 9: reabertura', () => {
-  const PERFIS = [
+  const PERFIS: Array<[string, unknown]> = [
     ['Solicitante', Perfil.SOLICITANTE],
     ['Atendente', Perfil.ATENDENTE],
     ['desconhecido', 'Administrador'],
@@ -422,17 +429,21 @@ describe('Property 9: reabertura', () => {
       describe.each(COMENTARIOS)('%s', (_nomeCom, comentarios) => {
         it.each(PERFIS)('perfil %s', (_nomePerfil, perfil) => {
           const chamado = chamadoCom({ status, responsavel, comentarios });
-          const resultado = reabrirChamado(chamado, perfil, DATA_ATUAL);
+          const resultado = reabrirChamado(
+            chamado,
+            perfil as Perfil,
+            DATA_ATUAL,
+          );
           const deveAceitar =
             perfil === Perfil.ATENDENTE && status === Status.RESOLVIDO;
 
           expect(resultado.sucesso).toBe(deveAceitar);
           if (deveAceitar) {
-            expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
-            expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
-            expect(resultado.chamado.responsavel).toBe(responsavel);
-            expect(resultado.chamado.comentarios).toEqual(comentarios);
-            expect(resultado.chamado.dataCriacao).toEqual(DATA_CRIACAO);
+            expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
+            expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
+            expect(resultado.chamado!.responsavel).toBe(responsavel);
+            expect(resultado.chamado!.comentarios).toEqual(comentarios);
+            expect(resultado.chamado!.dataCriacao).toEqual(DATA_CRIACAO);
           } else {
             expect(resultado.chamado).toBeUndefined();
             expect(typeof resultado.motivo).toBe('string');
@@ -449,7 +460,7 @@ describe('Property 10: imutabilidade das ações de status', () => {
   const ATENDENTE = { nome: 'Bruno', perfil: Perfil.ATENDENTE };
   const SOLICITANTE = { nome: 'Ana', perfil: Perfil.SOLICITANTE };
 
-  const chamadoEm = (status) =>
+  const chamadoEm = (status: Status) =>
     chamadoCom({
       status,
       responsavel: status === Status.ABERTO ? null : 'Bruno',
@@ -457,94 +468,109 @@ describe('Property 10: imutabilidade das ações de status', () => {
     });
 
   // [descrição, ação, chamado, usuario, sucesso esperado]
-  const CASOS = [
+  const CASOS: Array<
+    [
+      string,
+      (chamado: Chamado, usuario: Usuario) => ResultadoTransicao,
+      Chamado,
+      Usuario,
+      boolean,
+    ]
+  > = [
     [
       'mudarStatus aceito (Aberto para Em andamento)',
-      (c, u) => mudarStatus(c, Status.EM_ANDAMENTO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.EM_ANDAMENTO, u.perfil, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       ATENDENTE,
       true,
     ],
     [
       'mudarStatus aceito (Em andamento para Resolvido)',
-      (c, u) => mudarStatus(c, Status.RESOLVIDO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.RESOLVIDO, u.perfil, DATA_ATUAL),
       chamadoEm(Status.EM_ANDAMENTO),
       ATENDENTE,
       true,
     ],
     [
       'mudarStatus aceito (Resolvido para Fechado)',
-      (c, u) => mudarStatus(c, Status.FECHADO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.FECHADO, u.perfil, DATA_ATUAL),
       chamadoEm(Status.RESOLVIDO),
       ATENDENTE,
       true,
     ],
     [
       'mudarStatus recusado por perfil',
-      (c, u) => mudarStatus(c, Status.EM_ANDAMENTO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.EM_ANDAMENTO, u.perfil, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       SOLICITANTE,
       false,
     ],
     [
       'mudarStatus recusado por transição fora da ordem',
-      (c, u) => mudarStatus(c, Status.FECHADO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.FECHADO, u.perfil, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       ATENDENTE,
       false,
     ],
     [
       'mudarStatus recusado por falta de comentário',
-      (c, u) => mudarStatus(c, Status.RESOLVIDO, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        mudarStatus(c, Status.RESOLVIDO, u.perfil, DATA_ATUAL),
       chamadoCom({ status: Status.EM_ANDAMENTO, responsavel: 'Bruno' }),
       ATENDENTE,
       false,
     ],
     [
       'reabrirChamado aceito',
-      (c, u) => reabrirChamado(c, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => reabrirChamado(c, u.perfil, DATA_ATUAL),
       chamadoEm(Status.RESOLVIDO),
       ATENDENTE,
       true,
     ],
     [
       'reabrirChamado recusado por perfil',
-      (c, u) => reabrirChamado(c, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => reabrirChamado(c, u.perfil, DATA_ATUAL),
       chamadoEm(Status.RESOLVIDO),
       SOLICITANTE,
       false,
     ],
     [
       'reabrirChamado recusado para chamado Fechado',
-      (c, u) => reabrirChamado(c, u.perfil, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => reabrirChamado(c, u.perfil, DATA_ATUAL),
       chamadoEm(Status.FECHADO),
       ATENDENTE,
       false,
     ],
     [
       'assumirChamado aceito',
-      (c, u) => assumirChamado(c, u, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => assumirChamado(c, u, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       ATENDENTE,
       true,
     ],
     [
       'assumirChamado recusado por perfil',
-      (c, u) => assumirChamado(c, u, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => assumirChamado(c, u, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       SOLICITANTE,
       false,
     ],
     [
       'assumirChamado recusado por chamado que não está Aberto',
-      (c, u) => assumirChamado(c, u, DATA_ATUAL),
+      (c: Chamado, u: Usuario) => assumirChamado(c, u, DATA_ATUAL),
       chamadoEm(Status.EM_ANDAMENTO),
       ATENDENTE,
       false,
     ],
     [
       'assumirChamado recusado por nome vazio',
-      (c, u) => assumirChamado(c, { ...u, nome: '  ' }, DATA_ATUAL),
+      (c: Chamado, u: Usuario) =>
+        assumirChamado(c, { ...u, nome: '  ' }, DATA_ATUAL),
       chamadoEm(Status.ABERTO),
       ATENDENTE,
       false,
@@ -573,7 +599,7 @@ describe('Property 10: imutabilidade das ações de status', () => {
 
 // Feature: dominio-e-dados, Property 11: assumir só é aceito para um Chamado Aberto, por um Atendente com Usuario válido, e define o responsável
 describe('Property 11: assumir um chamado', () => {
-  const PERFIS = [
+  const PERFIS: Array<[string, unknown]> = [
     ['Solicitante', Perfil.SOLICITANTE],
     ['Atendente', Perfil.ATENDENTE],
     ['desconhecido', 'Administrador'],
@@ -581,7 +607,7 @@ describe('Property 11: assumir um chamado', () => {
     ['nulo', null],
   ];
   // [descrição, nome informado, nome esperado como responsável (null se inválido)]
-  const NOMES = [
+  const NOMES: Array<[string, unknown, string | null]> = [
     ['nome simples', 'Bruno', 'Bruno'],
     ['nome com espaços nas pontas', '  Carla Dias  ', 'Carla Dias'],
     ['texto vazio', '', null],
@@ -598,7 +624,7 @@ describe('Property 11: assumir um chamado', () => {
           status,
           responsavel: status === Status.ABERTO ? null : 'Outro',
         });
-        const usuario = { nome, perfil };
+        const usuario = { nome, perfil } as unknown as Usuario;
         const chamadoAntes = structuredClone(chamado);
         const deveAceitar =
           perfil === Perfil.ATENDENTE &&
@@ -609,9 +635,9 @@ describe('Property 11: assumir um chamado', () => {
 
         expect(resultado.sucesso).toBe(deveAceitar);
         if (deveAceitar) {
-          expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
-          expect(resultado.chamado.responsavel).toBe(nomeEsperado);
-          expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
+          expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
+          expect(resultado.chamado!.responsavel).toBe(nomeEsperado);
+          expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
         } else {
           expect(resultado.chamado).toBeUndefined();
           expect(typeof resultado.motivo).toBe('string');
@@ -628,7 +654,11 @@ describe('Property 11: assumir um chamado', () => {
     ['texto', 'Bruno'],
     ['número', 7],
   ])('recusa quando o usuário é %s', (_descricao, usuario) => {
-    const resultado = assumirChamado(chamadoCom(), usuario, DATA_ATUAL);
+    const resultado = assumirChamado(
+      chamadoCom(),
+      usuario as unknown as Usuario,
+      DATA_ATUAL,
+    );
 
     expect(resultado.sucesso).toBe(false);
     expect(resultado.chamado).toBeUndefined();
@@ -638,7 +668,7 @@ describe('Property 11: assumir um chamado', () => {
 
 // Feature: dominio-e-dados, Property 13: a checagem de permissão sempre precede as checagens de transição e de comentário
 describe('Property 13: precedência da permissão', () => {
-  const PERFIS_SEM_PERMISSAO = [
+  const PERFIS_SEM_PERMISSAO: Array<[string, unknown]> = [
     ['Solicitante', Perfil.SOLICITANTE],
     ['desconhecido', 'Administrador'],
     ['ausente', undefined],
@@ -646,7 +676,7 @@ describe('Property 13: precedência da permissão', () => {
   ];
 
   // Chamados que, com um Atendente, seriam recusados por outra regra.
-  const CHAMADOS_COM_OUTRA_VIOLACAO = [
+  const CHAMADOS_COM_OUTRA_VIOLACAO: Array<[string, Chamado]> = [
     ['Fechado', chamadoCom({ status: Status.FECHADO, responsavel: 'Bruno' })],
     ['Aberto', chamadoCom({ status: Status.ABERTO })],
     [
@@ -664,8 +694,8 @@ describe('Property 13: precedência da permissão', () => {
   ];
 
   // Inclui destinos fora da ordem, o salto de Em andamento sem comentário e destinos inválidos.
-  const DESTINOS = [
-    ...ORDEM_STATUS.map((status) => [status, status]),
+  const DESTINOS: Array<[string, unknown]> = [
+    ...ORDEM_STATUS.map((status): [string, unknown] => [status, status]),
     ['texto desconhecido', 'Cancelado'],
     ['ausente', undefined],
   ];
@@ -684,8 +714,8 @@ describe('Property 13: precedência da permissão', () => {
             (_descricao, destino) => {
               const resultado = mudarStatus(
                 chamado,
-                destino,
-                perfil,
+                destino as Status,
+                perfil as Perfil,
                 DATA_ATUAL,
               );
 
@@ -696,7 +726,11 @@ describe('Property 13: precedência da permissão', () => {
           );
 
           it('reabrirChamado devolve o motivo de permissão', () => {
-            const resultado = reabrirChamado(chamado, perfil, DATA_ATUAL);
+            const resultado = reabrirChamado(
+              chamado,
+              perfil as Perfil,
+              DATA_ATUAL,
+            );
 
             expect(resultado.sucesso).toBe(false);
             expect(resultado.chamado).toBeUndefined();
@@ -712,7 +746,7 @@ describe('Property 13: precedência da permissão', () => {
             (_descricao, nome) => {
               const resultado = assumirChamado(
                 chamado,
-                { nome, perfil },
+                { nome, perfil } as unknown as Usuario,
                 DATA_ATUAL,
               );
 

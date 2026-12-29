@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { PRIORIDADES, Status } from '../domain/constantes.js';
+import { PRIORIDADES, Status } from '../domain/constantes';
 import { criarBadgePrioridade, criarBadgeStatus } from './badges.js';
 
 // Feature: interface, Property 4: Badges exibem o valor exato e têm classe distinta

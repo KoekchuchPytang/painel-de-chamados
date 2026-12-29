@@ -6,10 +6,11 @@ import {
   validarCategoria,
   validarPrioridade,
   validarSolicitante,
-} from './validacao-chamado.js';
-import { CATEGORIAS, PRIORIDADES } from './constantes.js';
+} from './validacao-chamado';
+import { CATEGORIAS, PRIORIDADES } from './constantes';
+import type { DadosNovoChamado } from './modelo-chamado';
 
-const dadosValidos = {
+const dadosValidos: DadosNovoChamado = {
   titulo: 'Impressora parada',
   descricao: 'A impressora do 2º andar não liga.',
   categoria: 'Hardware',
@@ -24,8 +25,8 @@ describe('validarTitulo', () => {
 
   it('recusa título com 4 caracteres após trim', () => {
     const erro = validarTitulo('  abcd  ');
-    expect(erro.campo).toBe('titulo');
-    expect(erro.mensagem).toMatch(/no mínimo 5/);
+    expect(erro!.campo).toBe('titulo');
+    expect(erro!.mensagem).toMatch(/no mínimo 5/);
   });
 
   it('recusa título ausente, vazio, só com espaços ou que não é texto', () => {
@@ -42,8 +43,8 @@ describe('validarDescricao', () => {
 
   it('recusa descrição só com tabs e quebras de linha', () => {
     const erro = validarDescricao('\t\t\n \r\n\t');
-    expect(erro.campo).toBe('descricao');
-    expect(erro.mensagem).toMatch(/obrigatória/);
+    expect(erro!.campo).toBe('descricao');
+    expect(erro!.mensagem).toMatch(/obrigatória/);
   });
 
   it('recusa descrição ausente ou que não é texto', () => {
@@ -106,8 +107,8 @@ describe('validarSolicitante', () => {
 
   it('recusa solicitante só com espaços', () => {
     const erro = validarSolicitante('     ');
-    expect(erro.campo).toBe('solicitante');
-    expect(erro.mensagem).toMatch(/obrigatório/);
+    expect(erro!.campo).toBe('solicitante');
+    expect(erro!.mensagem).toMatch(/obrigatório/);
   });
 
   it('recusa solicitante ausente, vazio ou que não é texto', () => {
@@ -129,7 +130,7 @@ describe('validarChamado', () => {
       categoria: 'hardware',
       prioridade: 'Media',
       solicitante: '   ',
-    });
+    } as unknown as DadosNovoChamado);
     expect(erros.map((e) => e.campo)).toEqual([
       'titulo',
       'descricao',
@@ -149,8 +150,10 @@ describe('validarChamado', () => {
   });
 
   it('trata dados ausentes como objeto sem campos, sem lançar exceção', () => {
-    expect(validarChamado(undefined)).toHaveLength(5);
-    expect(validarChamado(null)).toHaveLength(5);
+    expect(
+      validarChamado(undefined as unknown as DadosNovoChamado),
+    ).toHaveLength(5);
+    expect(validarChamado(null as unknown as DadosNovoChamado)).toHaveLength(5);
   });
 
   it('não altera o objeto recebido', () => {
@@ -166,14 +169,14 @@ const PREENCHIMENTOS = ['', ' ', '   ', '\t', '\n', ' \t\r\n '];
 const LETRAS = 'abcdefghijklmnopqrstuvwxyz';
 
 /** Monta texto de `tamanho` letras, determinístico a partir do tamanho. */
-function textoComTamanho(tamanho) {
+function textoComTamanho(tamanho: number): string {
   let texto = '';
   for (let i = 0; i < tamanho; i += 1)
     texto += LETRAS[(i * 7 + tamanho) % LETRAS.length];
   return texto;
 }
 
-const titulosValidos = [];
+const titulosValidos: string[] = [];
 for (const tamanho of [5, 6, 7, 10, 20, 50, 100, 255]) {
   for (const esquerda of PREENCHIMENTOS) {
     for (const direita of ['', '  ', '\n']) {
@@ -182,7 +185,7 @@ for (const tamanho of [5, 6, 7, 10, 20, 50, 100, 255]) {
   }
 }
 
-const titulosInvalidos = [];
+const titulosInvalidos: unknown[] = [];
 // Textos com 0 a 4 caracteres úteis, com e sem espaços nas pontas.
 for (const tamanho of [0, 1, 2, 3, 4]) {
   for (const esquerda of PREENCHIMENTOS) {
@@ -222,7 +225,9 @@ describe('Property 3: validação do título', () => {
     'título válido %s não gera erro',
     (_descricao, titulo) => {
       expect(validarTitulo(titulo)).toBeNull();
-      expect(validarChamado({ ...dadosValidos, titulo })).toEqual([]);
+      expect(
+        validarChamado({ ...dadosValidos, titulo } as DadosNovoChamado),
+      ).toEqual([]);
     },
   );
 
@@ -236,11 +241,14 @@ describe('Property 3: validação do título', () => {
     (_descricao, titulo) => {
       const erro = validarTitulo(titulo);
       expect(erro).not.toBeNull();
-      expect(erro.campo).toBe('titulo');
-      expect(typeof erro.mensagem).toBe('string');
-      expect(erro.mensagem.length).toBeGreaterThan(0);
+      expect(erro!.campo).toBe('titulo');
+      expect(typeof erro!.mensagem).toBe('string');
+      expect(erro!.mensagem.length).toBeGreaterThan(0);
 
-      const erros = validarChamado({ ...dadosValidos, titulo });
+      const erros = validarChamado({
+        ...dadosValidos,
+        titulo,
+      } as DadosNovoChamado);
       expect(erros).toHaveLength(1);
       expect(erros[0].campo).toBe('titulo');
     },
@@ -248,7 +256,7 @@ describe('Property 3: validação do título', () => {
 });
 
 // Casos determinísticos para a Property 4 (descrição), reaproveitando PREENCHIMENTOS e textoComTamanho.
-const descricoesValidas = [];
+const descricoesValidas: string[] = [];
 for (const tamanho of [1, 2, 5, 50, 500]) {
   for (const esquerda of PREENCHIMENTOS) {
     for (const direita of ['', '  ', '\n']) {
@@ -269,7 +277,7 @@ const MENSAGEM_OBRIGATORIA = /obrigatória/;
 const MENSAGEM_TIPO = /deve ser um texto/;
 
 // Cada item: [rótulo, valor, mensagem esperada].
-const descricoesInvalidas = [];
+const descricoesInvalidas: Array<[string, unknown, string | RegExp]> = [];
 // Ausentes e textos vazios ou só com espaços, tabs e quebras de linha.
 descricoesInvalidas.push(['undefined', undefined, MENSAGEM_OBRIGATORIA]);
 descricoesInvalidas.push(['null', null, MENSAGEM_OBRIGATORIA]);
@@ -335,7 +343,9 @@ describe('Property 4: validação da descrição', () => {
     ]),
   )('descrição válida %s não gera erro', (_rotulo, descricao) => {
     expect(validarDescricao(descricao)).toBeNull();
-    expect(validarChamado({ ...dadosValidos, descricao })).toEqual([]);
+    expect(
+      validarChamado({ ...dadosValidos, descricao } as DadosNovoChamado),
+    ).toEqual([]);
   });
 
   it.each(
@@ -349,10 +359,13 @@ describe('Property 4: validação da descrição', () => {
     (_rotulo, descricao, mensagem) => {
       const erro = validarDescricao(descricao);
       expect(erro).not.toBeNull();
-      expect(erro.campo).toBe('descricao');
-      expect(erro.mensagem).toMatch(mensagem);
+      expect(erro!.campo).toBe('descricao');
+      expect(erro!.mensagem).toMatch(mensagem);
 
-      const erros = validarChamado({ ...dadosValidos, descricao });
+      const erros = validarChamado({
+        ...dadosValidos,
+        descricao,
+      } as DadosNovoChamado);
       expect(erros).toHaveLength(1);
       expect(erros[0].campo).toBe('descricao');
       expect(erros[0].mensagem).toMatch(mensagem);
@@ -378,13 +391,13 @@ const SEM_TEXTO = [
 ];
 
 /** Remove acentos do texto (ex.: "Média" vira "Media"). */
-function semAcento(texto) {
+function semAcento(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 /** Gera variações inválidas determinísticas de cada valor da lista fixa. */
-function variacoesInvalidas(lista) {
-  const variacoes = [];
+function variacoesInvalidas(lista: readonly string[]): string[] {
+  const variacoes: string[] = [];
   for (const valor of lista) {
     variacoes.push(
       valor.toLowerCase(),
@@ -409,7 +422,7 @@ function variacoesInvalidas(lista) {
 const categoriasInvalidas = [...variacoesInvalidas(CATEGORIAS), ...SEM_TEXTO];
 const prioridadesInvalidas = [...variacoesInvalidas(PRIORIDADES), ...SEM_TEXTO];
 
-const solicitantesValidos = [];
+const solicitantesValidos: string[] = [];
 for (const nome of [
   'A',
   'Ana',
@@ -427,7 +440,7 @@ for (const nome of [
   }
 }
 
-const solicitantesInvalidos = [];
+const solicitantesInvalidos: unknown[] = [];
 for (const esquerda of PREENCHIMENTOS) {
   for (const direita of PREENCHIMENTOS) {
     solicitantesInvalidos.push(esquerda + direita);
@@ -441,7 +454,7 @@ solicitantesInvalidos.push(
   Object('Ana'),
 );
 
-const rotulo = (valor, i) =>
+const rotulo = (valor: unknown, i: number) =>
   `#${i} ${typeof valor} ${typeof valor === 'string' ? JSON.stringify(valor) : ''}`.trim();
 
 describe('Property 5: categoria, prioridade e solicitante', () => {
@@ -471,7 +484,9 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     'categoria válida %s não gera erro',
     (categoria) => {
       expect(validarCategoria(categoria)).toBeNull();
-      expect(validarChamado({ ...dadosValidos, categoria })).toEqual([]);
+      expect(
+        validarChamado({ ...dadosValidos, categoria } as DadosNovoChamado),
+      ).toEqual([]);
     },
   );
 
@@ -480,10 +495,13 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     (_rotulo, categoria) => {
       const erro = validarCategoria(categoria);
       expect(erro).not.toBeNull();
-      expect(erro.campo).toBe('categoria');
-      expect(erro.mensagem.length).toBeGreaterThan(0);
+      expect(erro!.campo).toBe('categoria');
+      expect(erro!.mensagem.length).toBeGreaterThan(0);
 
-      const erros = validarChamado({ ...dadosValidos, categoria });
+      const erros = validarChamado({
+        ...dadosValidos,
+        categoria,
+      } as DadosNovoChamado);
       expect(erros).toHaveLength(1);
       expect(erros[0].campo).toBe('categoria');
     },
@@ -493,7 +511,9 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     'prioridade válida %s não gera erro',
     (prioridade) => {
       expect(validarPrioridade(prioridade)).toBeNull();
-      expect(validarChamado({ ...dadosValidos, prioridade })).toEqual([]);
+      expect(
+        validarChamado({ ...dadosValidos, prioridade } as DadosNovoChamado),
+      ).toEqual([]);
     },
   );
 
@@ -502,10 +522,13 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     (_rotulo, prioridade) => {
       const erro = validarPrioridade(prioridade);
       expect(erro).not.toBeNull();
-      expect(erro.campo).toBe('prioridade');
-      expect(erro.mensagem.length).toBeGreaterThan(0);
+      expect(erro!.campo).toBe('prioridade');
+      expect(erro!.mensagem.length).toBeGreaterThan(0);
 
-      const erros = validarChamado({ ...dadosValidos, prioridade });
+      const erros = validarChamado({
+        ...dadosValidos,
+        prioridade,
+      } as DadosNovoChamado);
       expect(erros).toHaveLength(1);
       expect(erros[0].campo).toBe('prioridade');
     },
@@ -515,7 +538,9 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     'solicitante válido %s não gera erro',
     (_rotulo, solicitante) => {
       expect(validarSolicitante(solicitante)).toBeNull();
-      expect(validarChamado({ ...dadosValidos, solicitante })).toEqual([]);
+      expect(
+        validarChamado({ ...dadosValidos, solicitante } as DadosNovoChamado),
+      ).toEqual([]);
     },
   );
 
@@ -524,10 +549,13 @@ describe('Property 5: categoria, prioridade e solicitante', () => {
     (_rotulo, solicitante) => {
       const erro = validarSolicitante(solicitante);
       expect(erro).not.toBeNull();
-      expect(erro.campo).toBe('solicitante');
-      expect(erro.mensagem.length).toBeGreaterThan(0);
+      expect(erro!.campo).toBe('solicitante');
+      expect(erro!.mensagem.length).toBeGreaterThan(0);
 
-      const erros = validarChamado({ ...dadosValidos, solicitante });
+      const erros = validarChamado({
+        ...dadosValidos,
+        solicitante,
+      } as DadosNovoChamado);
       expect(erros).toHaveLength(1);
       expect(erros[0].campo).toBe('solicitante');
     },

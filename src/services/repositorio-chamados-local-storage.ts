@@ -1,26 +1,34 @@
 // Implementação do repositório de Chamados sobre o localStorage.
-// O contrato está documentado em repositorio-chamados.js.
+// O contrato está documentado em repositorio-chamados.ts.
 // A coleção completa fica em JSON sob uma única chave; datas são gravadas em ISO 8601.
 
-/** @typedef {import('../domain/modelo-chamado.js').Chamado} Chamado */
-/** @typedef {import('./repositorio-chamados.js').RepositorioChamados} RepositorioChamados */
+import type { Chamado, Comentario } from '../domain/modelo-chamado';
+import type { RepositorioChamados } from './repositorio-chamados';
 
-/**
- * Interface mínima de armazenamento (compatível com `localStorage`).
- * @typedef {Object} Armazenamento
- * @property {(chave: string) => string|null} getItem
- * @property {(chave: string, valor: string) => void} setItem
- * @property {(chave: string) => void} removeItem
- */
+/** Interface mínima de armazenamento (compatível com `localStorage`). */
+export type Armazenamento = {
+  getItem: (chave: string) => string | null;
+  setItem: (chave: string, valor: string) => void;
+  removeItem: (chave: string) => void;
+};
+
+// Formato gravado no JSON: igual ao Chamado, mas com as datas em texto ISO 8601.
+type ComentarioSerializado = Omit<Comentario, 'data'> & { data: string };
+type ChamadoSerializado = Omit<
+  Chamado,
+  'dataCriacao' | 'dataAtualizacao' | 'comentarios'
+> & {
+  dataCriacao: string;
+  dataAtualizacao: string;
+  comentarios: ComentarioSerializado[];
+};
 
 export const CHAVE_CHAMADOS = 'painel-de-chamados:chamados';
 
 /**
  * Converte um Chamado em objeto serializável (datas em ISO 8601).
- * @param {Chamado} chamado
- * @returns {object}
  */
-function serializarChamado(chamado) {
+function serializarChamado(chamado: Chamado): ChamadoSerializado {
   return {
     ...chamado,
     dataCriacao: chamado.dataCriacao.toISOString(),
@@ -34,15 +42,13 @@ function serializarChamado(chamado) {
 
 /**
  * Reconstrói um Chamado a partir do objeto lido do JSON, revivendo as datas como `Date`.
- * @param {any} bruto
- * @returns {Chamado}
  */
-function reviverChamado(bruto) {
+function reviverChamado(bruto: ChamadoSerializado): Chamado {
   return {
     ...bruto,
     dataCriacao: new Date(bruto.dataCriacao),
     dataAtualizacao: new Date(bruto.dataAtualizacao),
-    comentarios: bruto.comentarios.map((/** @type {any} */ comentario) => ({
+    comentarios: bruto.comentarios.map((comentario) => ({
       ...comentario,
       data: new Date(comentario.data),
     })),
@@ -51,27 +57,28 @@ function reviverChamado(bruto) {
 
 /**
  * Cria um repositório de Chamados sobre um armazenamento.
- * @param {Armazenamento} [armazenamento] usa `globalThis.localStorage` quando não informado
- * @returns {RepositorioChamados}
+ * Usa `globalThis.localStorage` quando `armazenamento` não é informado.
  */
-export function criarRepositorioChamadosLocalStorage(armazenamento) {
+export function criarRepositorioChamadosLocalStorage(
+  armazenamento?: Armazenamento,
+): RepositorioChamados {
   const armazem = armazenamento ?? globalThis.localStorage;
 
   /**
    * Lê e interpreta a coleção. Não altera o conteúdo gravado.
-   * @returns {Chamado[]}
    */
-  function lerColecao() {
+  function lerColecao(): Chamado[] {
     const texto = armazem.getItem(CHAVE_CHAMADOS);
     if (texto === null || texto === undefined) {
       return [];
     }
     try {
-      const bruto = JSON.parse(texto);
+      const bruto: unknown = JSON.parse(texto);
       if (!Array.isArray(bruto)) {
         throw new Error('formato inesperado');
       }
-      return bruto.map(reviverChamado);
+      // O JSON gravado por este repositório segue o formato ChamadoSerializado.
+      return (bruto as ChamadoSerializado[]).map(reviverChamado);
     } catch {
       throw new Error(
         'Os dados dos chamados armazenados estão corrompidos e não puderam ser lidos.',
@@ -82,9 +89,8 @@ export function criarRepositorioChamadosLocalStorage(armazenamento) {
   /**
    * Grava a coleção completa. A gravação é sempre a última etapa de cada operação;
    * se falhar, o conteúdo anterior permanece.
-   * @param {Chamado[]} chamados
    */
-  function gravarColecao(chamados) {
+  function gravarColecao(chamados: Chamado[]): void {
     const texto = JSON.stringify(chamados.map(serializarChamado));
     try {
       armazem.setItem(CHAVE_CHAMADOS, texto);

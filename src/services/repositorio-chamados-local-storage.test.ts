@@ -1,34 +1,39 @@
 import { describe, it, expect } from 'vitest';
+import type { Chamado } from '../domain/modelo-chamado';
 import {
   CHAVE_CHAMADOS,
   criarRepositorioChamadosLocalStorage,
-} from './repositorio-chamados-local-storage.js';
+} from './repositorio-chamados-local-storage';
 
 // Armazenamento em memória com a mesma interface do localStorage (sem mocks).
 // `falharAoGravar` faz o setItem lançar erro, como numa cota excedida.
-function criarArmazenamentoEmMemoria(inicial = {}) {
+function criarArmazenamentoEmMemoria(inicial: Record<string, string> = {}) {
   const dados = new Map(Object.entries(inicial));
   return {
     falharAoGravar: false,
-    getItem(chave) {
-      return dados.has(chave) ? dados.get(chave) : null;
+    getItem(chave: string): string | null {
+      return dados.has(chave) ? (dados.get(chave) as string) : null;
     },
-    setItem(chave, valor) {
+    setItem(chave: string, valor: unknown): void {
       if (this.falharAoGravar) {
         throw new Error('cota excedida');
       }
       dados.set(chave, String(valor));
     },
-    removeItem(chave) {
+    removeItem(chave: string): void {
       dados.delete(chave);
     },
-    temChave(chave) {
+    temChave(chave: string): boolean {
       return dados.has(chave);
     },
   };
 }
 
-function dadosDeChamado(sobrescritas = {}) {
+function dadosDeChamado(
+  sobrescritas: Record<string, unknown> = {},
+): Omit<Chamado, 'id'> {
+  // O cast permite sobrescrever campos com valores fora do tipo, de propósito.
+
   return {
     titulo: 'Impressora sem toner',
     descricao: 'A impressora do 2º andar parou de imprimir.',
@@ -47,7 +52,7 @@ function dadosDeChamado(sobrescritas = {}) {
       },
     ],
     ...sobrescritas,
-  };
+  } as Omit<Chamado, 'id'>;
 }
 
 describe('CHAVE_CHAMADOS', () => {
@@ -122,7 +127,7 @@ describe('criarRepositorioChamadosLocalStorage', () => {
       repositorio.salvar(dadosDeChamado({ titulo: 'Outro' }));
       const salvo = repositorio.salvar(dadosDeChamado());
 
-      expect(repositorio.buscarPorId(salvo.id)).toEqual(salvo);
+      expect(repositorio.buscarPorId(salvo.id!)).toEqual(salvo);
     });
 
     it('devolve null para id inexistente', () => {
@@ -143,7 +148,7 @@ describe('criarRepositorioChamadosLocalStorage', () => {
       const salvo = repositorio.salvar(dadosDeChamado());
 
       expect(typeof salvo.id).toBe('string');
-      expect(salvo.id.length).toBeGreaterThan(0);
+      expect(salvo.id!.length).toBeGreaterThan(0);
       expect(salvo).toEqual({ ...dadosDeChamado(), id: salvo.id });
       expect(repositorio.listarTodos()).toEqual([salvo]);
     });
@@ -154,7 +159,9 @@ describe('criarRepositorioChamadosLocalStorage', () => {
 
       repositorio.salvar(dadosDeChamado());
 
-      const [bruto] = JSON.parse(armazenamento.getItem(CHAVE_CHAMADOS));
+      const [bruto] = JSON.parse(
+        armazenamento.getItem(CHAVE_CHAMADOS) as string,
+      );
       expect(bruto.dataCriacao).toBe('2024-05-10T14:30:00.000Z');
       expect(bruto.comentarios[0].data).toBe('2024-05-10T15:00:00.000Z');
     });
@@ -194,15 +201,15 @@ describe('criarRepositorioChamadosLocalStorage', () => {
       const salvo = repositorio.salvar(dadosDeChamado());
       const alterado = {
         ...salvo,
-        status: 'Em andamento',
+        status: 'Em andamento' as const,
         responsavel: 'Bruno',
       };
 
       const resultado = repositorio.atualizar(alterado);
 
       expect(resultado).toEqual(alterado);
-      expect(repositorio.buscarPorId(salvo.id)).toEqual(alterado);
-      expect(repositorio.buscarPorId(outro.id)).toEqual(outro);
+      expect(repositorio.buscarPorId(salvo.id!)).toEqual(alterado);
+      expect(repositorio.buscarPorId(outro.id!)).toEqual(outro);
     });
 
     it('lança erro para id inexistente e preserva a coleção', () => {
@@ -226,7 +233,10 @@ describe('criarRepositorioChamadosLocalStorage', () => {
       armazenamento.falharAoGravar = true;
 
       expect(() =>
-        repositorio.atualizar({ ...salvo, status: 'Concluído' }),
+        repositorio.atualizar({
+          ...salvo,
+          status: 'Concluído' as unknown as Chamado['status'],
+        }),
       ).toThrow(/Não foi possível gravar/);
       expect(armazenamento.getItem(CHAVE_CHAMADOS)).toBe(antes);
     });

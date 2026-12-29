@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { criarPaginaDetalhe } from './pagina-detalhe.js';
-import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage.js';
-import { criarSessao } from '../session/sessao.js';
+import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage';
+import { criarSessao } from '../session/sessao';
 import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,
@@ -10,16 +10,16 @@ import {
 import { HASH_LISTA } from '../components/rotas.js';
 import { criarPaginaLista } from './pagina-lista.js';
 import { formatarDataHora } from '../components/formatacao.js';
-import { Perfil, Status } from '../domain/constantes.js';
+import { Perfil, Status } from '../domain/constantes';
 import {
   assumirChamado,
   mudarStatus,
   reabrirChamado,
-} from '../domain/regras-status.js';
+} from '../domain/regras-status';
 
 // As funções do domínio continuam reais, mas envolvidas em vi.fn para podermos
 // conferir quantas vezes foram chamadas e com quais argumentos.
-vi.mock('../domain/regras-status.js', async (importarOriginal) => {
+vi.mock('../domain/regras-status', async (importarOriginal) => {
   const original = await importarOriginal();
   return {
     ...original,

@@ -1,7 +1,7 @@
 // Auxiliares usados só pelos testes (este arquivo não é um *.test.js).
 // Evitam tocar o localStorage real e deixam os dados dos testes previsíveis.
 
-import { Status } from '../domain/constantes.js';
+import { Status } from '../domain/constantes';
 
 /**
  * Cria um armazenamento em memória com a mesma interface mínima do localStorage.
@@ -36,8 +36,8 @@ export function criarArmazenamentoEmMemoria() {
  * Monta um Chamado completo, com id e datas fixas, para usar nos testes.
  * Os campos informados em `sobrescritas` substituem os valores padrão.
  *
- * @param {Partial<import('../domain/modelo-chamado.js').Chamado>} [sobrescritas]
- * @returns {import('../domain/modelo-chamado.js').Chamado}
+ * @param {Partial<import('../domain/modelo-chamado').Chamado>} [sobrescritas]
+ * @returns {import('../domain/modelo-chamado').Chamado}
  */
 export function criarChamadoDeTeste(sobrescritas = {}) {
   return {

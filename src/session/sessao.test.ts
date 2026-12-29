@@ -1,27 +1,28 @@
 import { describe, it, expect, vi } from 'vitest';
-import { Acao, Perfil, Status } from '../domain/constantes.js';
-import { permiteAcao } from '../domain/permissoes.js';
-import { assumirChamado } from '../domain/regras-status.js';
-import { criarSessao } from './sessao.js';
-import { LISTA_DE_USUARIOS } from './usuarios-demo.js';
+import { Acao, Perfil, Status } from '../domain/constantes';
+import { permiteAcao } from '../domain/permissoes';
+import type { Chamado } from '../domain/modelo-chamado';
+import { assumirChamado } from '../domain/regras-status';
+import { criarSessao } from './sessao';
+import { LISTA_DE_USUARIOS } from './usuarios-demo';
+import type { UsuarioDemo } from './usuarios-demo';
 
 // Espiona permiteAcao mantendo o comportamento real (vi.spyOn não funciona em namespace ESM).
-vi.mock('../domain/permissoes.js', async (importarOriginal) => {
-  const original = await importarOriginal();
+vi.mock('../domain/permissoes', async (importarOriginal) => {
+  const original =
+    await importarOriginal<typeof import('../domain/permissoes')>();
   return { ...original, permiteAcao: vi.fn(original.permiteAcao) };
 });
 
 const CHAVE = 'painel-de-chamados:usuario-atual';
 
-/**
- * Armazenamento em memória no formato de localStorage (getItem e setItem).
- * @param {Record<string, string>} [inicial]
- */
-function criarArmazenamentoEmMemoria(inicial = {}) {
+/** Armazenamento em memória no formato de localStorage (getItem e setItem). */
+function criarArmazenamentoEmMemoria(inicial: Record<string, string> = {}) {
   const dados = new Map(Object.entries(inicial));
   return {
-    getItem: (chave) => (dados.has(chave) ? dados.get(chave) : null),
-    setItem: (chave, valor) => {
+    getItem: (chave: string) =>
+      dados.has(chave) ? (dados.get(chave) as string) : null,
+    setItem: (chave: string, valor: unknown) => {
       dados.set(chave, String(valor));
     },
   };
@@ -70,7 +71,7 @@ describe('criarSessao', () => {
     const chamado = {
       solicitante: sessao.obterUsuarioAtual().nome,
       status: Status.ABERTO,
-    };
+    } as unknown as Chamado;
 
     const resultado = assumirChamado(
       chamado,
@@ -80,8 +81,8 @@ describe('criarSessao', () => {
 
     expect(chamado.solicitante).toBe(atendente.nome);
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.responsavel).toBe(atendente.nome);
-    expect(resultado.chamado.status).toBe(Status.EM_ANDAMENTO);
+    expect(resultado.chamado!.responsavel).toBe(atendente.nome);
+    expect(resultado.chamado!.status).toBe(Status.EM_ANDAMENTO);
   });
 });
 
@@ -135,7 +136,12 @@ describe('aoMudarUsuario', () => {
 describe('persistência da escolha de usuário', () => {
   // Feature: dominio-e-dados, Property 16: selecionar um usuário da lista persiste a escolha e ela sobrevive a uma nova sessão sobre o mesmo armazenamento
   // Validates: Requirements 13.3, 13.4
-  it.each(LISTA_DE_USUARIOS.map((usuario) => [usuario.nome, usuario]))(
+  it.each(
+    LISTA_DE_USUARIOS.map((usuario): [string, UsuarioDemo] => [
+      usuario.nome,
+      usuario,
+    ]),
+  )(
     'persiste a escolha de %s e a restaura em uma nova sessão',
     (_nome, usuario) => {
       // Começa com outro usuário guardado, para que a seleção seja sempre uma mudança.
@@ -143,7 +149,7 @@ describe('persistência da escolha de usuário', () => {
         (candidato) => candidato !== usuario,
       );
       const armazenamento = criarArmazenamentoEmMemoria({
-        [CHAVE]: outro.nome,
+        [CHAVE]: outro!.nome,
       });
       const sessao = criarSessao(armazenamento);
 
@@ -258,21 +264,21 @@ describe('notificação de mudança de usuário', () => {
 });
 
 describe('obterPerfilAtual', () => {
-  it.each(LISTA_DE_USUARIOS.map((usuario) => [usuario.nome, usuario]))(
-    'devolve o perfil de %s depois de escolhê-lo',
-    (_nome, usuario) => {
-      const outro = LISTA_DE_USUARIOS.find(
-        (candidato) => candidato !== usuario,
-      );
-      const sessao = criarSessao(
-        criarArmazenamentoEmMemoria({ [CHAVE]: outro.nome }),
-      );
+  it.each(
+    LISTA_DE_USUARIOS.map((usuario): [string, UsuarioDemo] => [
+      usuario.nome,
+      usuario,
+    ]),
+  )('devolve o perfil de %s depois de escolhê-lo', (_nome, usuario) => {
+    const outro = LISTA_DE_USUARIOS.find((candidato) => candidato !== usuario);
+    const sessao = criarSessao(
+      criarArmazenamentoEmMemoria({ [CHAVE]: outro!.nome }),
+    );
 
-      sessao.selecionarUsuario(usuario.nome);
+    sessao.selecionarUsuario(usuario.nome);
 
-      expect(sessao.obterPerfilAtual()).toBe(usuario.perfil);
-    },
-  );
+    expect(sessao.obterPerfilAtual()).toBe(usuario.perfil);
+  });
 });
 
 describe('podeExecutar', () => {
@@ -280,21 +286,25 @@ describe('podeExecutar', () => {
 
   it.each(
     LISTA_DE_USUARIOS.flatMap((usuario) =>
-      acoes.map((acao) => [usuario.nome, acao, usuario]),
+      acoes.map((acao): [string, Acao, UsuarioDemo] => [
+        usuario.nome,
+        acao,
+        usuario,
+      ]),
     ),
   )('delega a permiteAcao para %s na ação %s', (_nome, acao, usuario) => {
     const outro = LISTA_DE_USUARIOS.find((candidato) => candidato !== usuario);
     const sessao = criarSessao(
-      criarArmazenamentoEmMemoria({ [CHAVE]: outro.nome }),
+      criarArmazenamentoEmMemoria({ [CHAVE]: outro!.nome }),
     );
     sessao.selecionarUsuario(usuario.nome);
-    permiteAcao.mockClear();
+    vi.mocked(permiteAcao).mockClear();
 
     const resultado = sessao.podeExecutar(acao);
 
     expect(permiteAcao).toHaveBeenCalledTimes(1);
     expect(permiteAcao).toHaveBeenCalledWith(usuario.perfil, acao);
-    expect(resultado).toBe(permiteAcao.mock.results[0].value);
+    expect(resultado).toBe(vi.mocked(permiteAcao).mock.results[0].value);
   });
 
   it.each(acoes)(
@@ -304,7 +314,7 @@ describe('podeExecutar', () => {
         (u) => u.perfil === Perfil.SOLICITANTE,
       );
       const sessao = criarSessao(
-        criarArmazenamentoEmMemoria({ [CHAVE]: solicitante.nome }),
+        criarArmazenamentoEmMemoria({ [CHAVE]: solicitante!.nome }),
       );
 
       expect(sessao.podeExecutar(acao)).toBe(false);
