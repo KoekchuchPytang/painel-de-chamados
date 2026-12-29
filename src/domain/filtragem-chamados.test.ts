@@ -2,7 +2,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
-import { FILTROS_VAZIOS, filtrarChamados } from './filtragem-chamados.js';
+import { FILTROS_VAZIOS, filtrarChamados } from './filtragem-chamados';
+import type { Filtros } from './filtragem-chamados';
+import type { Chamado } from './modelo-chamado';
 
 // Lista fixa em que cada filtro separa os chamados de um jeito diferente.
 function criarLista() {
@@ -41,7 +43,7 @@ function criarLista() {
 }
 
 // Pega só os ids, para comparar o resultado de forma simples.
-function ids(chamados) {
+function ids(chamados: Chamado[]): Array<string | null> {
   return chamados.map((chamado) => chamado.id);
 }
 
@@ -63,13 +65,19 @@ function criarListaCompleta() {
     ['l12', 'Software', 'Alta', 'Aberto', 'Atualização da rede interna'],
   ];
   return linhas.map(([id, categoria, prioridade, status, titulo]) =>
-    criarChamadoDeTeste({ id, categoria, prioridade, status, titulo }),
+    criarChamadoDeTeste({
+      id,
+      categoria,
+      prioridade,
+      status,
+      titulo,
+    } as Partial<Chamado>),
   );
 }
 
 // Devolve todas as ordens possíveis de uma lista de chaves (ex.: [a, b] vira
 // [[a, b], [b, a]]). É determinístico: não há sorteio.
-function permutacoes(chaves) {
+function permutacoes(chaves: string[]): string[][] {
   if (chaves.length <= 1) return [chaves];
   return chaves.flatMap((chave, indice) => {
     const restantes = chaves.filter((_, i) => i !== indice);
@@ -78,7 +86,11 @@ function permutacoes(chaves) {
 }
 
 // Aplica os filtros um de cada vez, na ordem das chaves informada.
-function aplicarEmSequencia(lista, filtros, ordemDasChaves) {
+function aplicarEmSequencia(
+  lista: Chamado[],
+  filtros: Record<string, string>,
+  ordemDasChaves: string[],
+): Chamado[] {
   return ordemDasChaves.reduce(
     (atual, chave) => filtrarChamados(atual, { [chave]: filtros[chave] }),
     lista,
@@ -87,7 +99,10 @@ function aplicarEmSequencia(lista, filtros, ordemDasChaves) {
 
 // Interseção calculada "por fora": só entra quem aparece no resultado de
 // cada filtro aplicado sozinho. Mantém a ordem da lista original.
-function intersecaoDosFiltrosIndividuais(lista, filtros) {
+function intersecaoDosFiltrosIndividuais(
+  lista: Chamado[],
+  filtros: Record<string, string>,
+) {
   const resultados = Object.keys(filtros).map((chave) =>
     ids(filtrarChamados(lista, { [chave]: filtros[chave] })),
   );
@@ -98,7 +113,9 @@ function intersecaoDosFiltrosIndividuais(lista, filtros) {
 
 // Combinações fixas de filtros. As colunas são: nome, filtros, ids esperados
 // só com os filtros e ids esperados com os filtros mais a busca "rede".
-const COMBINACOES_DE_FILTROS = [
+const COMBINACOES_DE_FILTROS: Array<
+  [string, Record<string, string>, string[], string[]]
+> = [
   [
     'só status',
     { status: 'Aberto' },
@@ -202,7 +219,7 @@ describe('filtrarChamados', () => {
   describe('Property 8: filtro ou busca inativos não excluem ninguém', () => {
     // Listas fixas de entradas inativas. O cruzamento é montado aqui fora,
     // para o it.each receber um caso por combinação (sem laço dentro do it).
-    const FILTROS_INATIVOS = [
+    const FILTROS_INATIVOS: Array<[string, unknown]> = [
       ['FILTROS_VAZIOS', FILTROS_VAZIOS],
       ['undefined', undefined],
       ['{}', {}],
@@ -210,7 +227,7 @@ describe('filtrarChamados', () => {
       ['categoria vazia', { categoria: '' }],
       ['prioridade nula', { prioridade: null }],
     ];
-    const TERMOS_INATIVOS = [
+    const TERMOS_INATIVOS: Array<[string, unknown]> = [
       ['vazio', ''],
       ['só espaços', '   '],
       ['tabulação', '\t'],
@@ -218,19 +235,25 @@ describe('filtrarChamados', () => {
     ];
     const COMBINACOES_INATIVAS = FILTROS_INATIVOS.flatMap(
       ([nomeFiltros, filtros]) =>
-        TERMOS_INATIVOS.map(([nomeTermo, termo]) => [
-          nomeFiltros,
-          filtros,
-          nomeTermo,
-          termo,
-        ]),
+        TERMOS_INATIVOS.map(
+          ([nomeTermo, termo]): [string, unknown, string, unknown] => [
+            nomeFiltros,
+            filtros,
+            nomeTermo,
+            termo,
+          ],
+        ),
     );
 
     it.each(COMBINACOES_INATIVAS)(
       'filtros %s e termo %s devolvem todos, na mesma ordem, em lista nova',
       (_nomeFiltros, filtros, _nomeTermo, termo) => {
         const lista = criarListaCompleta();
-        const resultado = filtrarChamados(lista, filtros, termo);
+        const resultado = filtrarChamados(
+          lista,
+          filtros as Partial<Filtros>,
+          termo as string,
+        );
 
         expect(ids(resultado)).toEqual(ids(lista));
         expect(resultado).not.toBe(lista);
@@ -240,7 +263,9 @@ describe('filtrarChamados', () => {
     it.each(COMBINACOES_INATIVAS)(
       'filtros %s e termo %s em lista vazia devolvem lista vazia',
       (_nomeFiltros, filtros, _nomeTermo, termo) => {
-        expect(filtrarChamados([], filtros, termo)).toEqual([]);
+        expect(
+          filtrarChamados([], filtros as Partial<Filtros>, termo as string),
+        ).toEqual([]);
       },
     );
   });
@@ -284,7 +309,7 @@ describe('filtrarChamados', () => {
   });
 
   describe('filtros inativos', () => {
-    it.each([
+    it.each<[string, unknown]>([
       ['FILTROS_VAZIOS', FILTROS_VAZIOS],
       ['undefined', undefined],
       ['objeto vazio', {}],
@@ -292,13 +317,9 @@ describe('filtrarChamados', () => {
       ['categoria vazia', { categoria: '' }],
       ['prioridade nula', { prioridade: null }],
     ])('com %s devolve todos na mesma ordem', (_nome, filtros) => {
-      expect(ids(filtrarChamados(criarLista(), filtros))).toEqual([
-        'c1',
-        'c2',
-        'c3',
-        'c4',
-        'c5',
-      ]);
+      expect(
+        ids(filtrarChamados(criarLista(), filtros as Partial<Filtros>)),
+      ).toEqual(['c1', 'c2', 'c3', 'c4', 'c5']);
     });
 
     it('ignora o filtro inválido, mas aplica o válido', () => {
@@ -333,7 +354,7 @@ describe('filtrarChamados', () => {
     // Chamado com título e descrição neutros, para o texto testado ser o único
     // lugar onde o termo pode aparecer. Solicitante, responsável e categoria
     // também são fixos e conhecidos.
-    function criarChamadoComTexto(campo, texto) {
+    function criarChamadoComTexto(campo: string, texto: string) {
       return criarChamadoDeTeste({
         id: 'busca',
         titulo: 'Assunto neutro',
@@ -449,7 +470,7 @@ describe('filtrarChamados', () => {
     });
 
     describe('termo inativo não exclui ninguém', () => {
-      it.each([
+      it.each<[string, unknown]>([
         ['vazio', ''],
         ['só espaços', '   '],
         ['só tabulação', '\t'],
@@ -457,13 +478,9 @@ describe('filtrarChamados', () => {
         ['null', null],
         ['número', 5],
       ])('termo %s devolve todos na mesma ordem', (_nome, termo) => {
-        expect(ids(filtrarChamados(criarLista(), {}, termo))).toEqual([
-          'c1',
-          'c2',
-          'c3',
-          'c4',
-          'c5',
-        ]);
+        expect(ids(filtrarChamados(criarLista(), {}, termo as string))).toEqual(
+          ['c1', 'c2', 'c3', 'c4', 'c5'],
+        );
       });
     });
 
@@ -510,7 +527,7 @@ describe('filtrarChamados', () => {
 
 // Congela o objeto e tudo que há dentro dele. Em módulo ES (modo estrito),
 // qualquer tentativa de alterar um objeto congelado lança erro.
-function congelarProfundo(valor) {
+function congelarProfundo(valor: unknown): unknown {
   if (valor !== null && typeof valor === 'object' && !Object.isFrozen(valor)) {
     Object.freeze(valor);
     // Date guarda o tempo internamente: congelar o objeto não impede setTime,
@@ -521,7 +538,9 @@ function congelarProfundo(valor) {
 }
 
 // Casos fixos: [descrição, função que monta a lista, filtros, termo de busca].
-const casosDePurezaDaFiltragem = [
+const casosDePurezaDaFiltragem: Array<
+  [string, () => Chamado[], Partial<Filtros>, string]
+> = [
   [
     'filtros e busca ativos',
     () => [

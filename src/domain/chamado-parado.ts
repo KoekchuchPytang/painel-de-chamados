@@ -1,9 +1,9 @@
 // Regra 7: alerta de chamado parado.
 // Função pura: não acessa DOM, localStorage nem o relógio do sistema.
 
-import { Status } from './constantes.js';
+import { Status } from './constantes';
 
-/** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
+import type { Chamado } from './modelo-chamado';
 
 // Quantos dias sem atualização deixam um chamado ativo "parado".
 export const DIAS_PARADO = 3;
@@ -13,10 +13,8 @@ const MILISSEGUNDOS_POR_DIA = 24 * 60 * 60 * 1000;
 
 /**
  * Indica se o valor é um Date com data válida.
- * @param {unknown} valor
- * @returns {boolean}
  */
-function ehDataValida(valor) {
+function ehDataValida(valor: unknown): valor is Date {
   return valor instanceof Date && !Number.isNaN(valor.getTime());
 }
 
@@ -27,11 +25,9 @@ function ehDataValida(valor) {
  * Não muta `chamado`.
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  *
- * @param {Chamado} chamado
- * @param {Date} dataAtual data de referência (o domínio não lê o relógio)
- * @returns {boolean}
+ * `dataAtual` é a data de referência (o domínio não lê o relógio).
  */
-export function estaParado(chamado, dataAtual) {
+export function estaParado(chamado: Chamado, dataAtual: Date): boolean {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }

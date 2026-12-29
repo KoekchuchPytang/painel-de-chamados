@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { adicionarComentario } from './comentarios.js';
-import { Status } from './constantes.js';
+import { adicionarComentario } from './comentarios';
+import { Status } from './constantes';
+import type { Chamado } from './modelo-chamado';
 
 const DATA_CRIACAO = new Date('2024-05-10T14:30:00.000Z');
 const DATA_ATUAL = new Date('2024-05-11T09:00:00.000Z');
@@ -12,7 +13,8 @@ const COMENTARIO_ANTIGO = {
 };
 
 // Monta um Chamado completo; `sobrescritas` altera apenas os campos do teste.
-function chamadoCom(sobrescritas = {}) {
+function chamadoCom(sobrescritas: Record<string, unknown> = {}): Chamado {
+  // O cast permite campos de teste fora do tipo (por exemplo, id numérico ou dados inválidos).
   return {
     id: 1,
     titulo: 'Impressora sem toner',
@@ -26,7 +28,7 @@ function chamadoCom(sobrescritas = {}) {
     dataAtualizacao: DATA_CRIACAO,
     comentarios: [],
     ...sobrescritas,
-  };
+  } as unknown as Chamado;
 }
 
 describe('adicionarComentario', () => {
@@ -39,10 +41,10 @@ describe('adicionarComentario', () => {
     );
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.comentarios).toEqual([
+    expect(resultado.chamado!.comentarios).toEqual([
       { autor: 'Ana', texto: 'Ainda sem toner.', data: DATA_ATUAL },
     ]);
-    expect(resultado.chamado.dataAtualizacao).toEqual(DATA_ATUAL);
+    expect(resultado.chamado!.dataAtualizacao).toEqual(DATA_ATUAL);
   });
 
   it('grava o texto sem espaços nas pontas', () => {
@@ -53,7 +55,7 @@ describe('adicionarComentario', () => {
       DATA_ATUAL,
     );
 
-    expect(resultado.chamado.comentarios[0].texto).toBe('Ainda sem toner.');
+    expect(resultado.chamado!.comentarios[0].texto).toBe('Ainda sem toner.');
   });
 
   it('recusa texto vazio', () => {
@@ -109,9 +111,9 @@ describe('adicionarComentario', () => {
     ['texto', '2024-05-11'],
     ['Date inválido', new Date('data inválida')],
   ])('lança Error quando a data é %s', (_nome, data) => {
-    expect(() => adicionarComentario(chamadoCom(), 'Ana', 'Oi', data)).toThrow(
-      Error,
-    );
+    expect(() =>
+      adicionarComentario(chamadoCom(), 'Ana', 'Oi', data as unknown as Date),
+    ).toThrow(Error);
   });
 
   it('não muta o chamado recebido', () => {
@@ -131,7 +133,7 @@ describe('adicionarComentario', () => {
       DATA_ATUAL,
     );
 
-    expect(resultado.chamado.comentarios.map((c) => c.texto)).toEqual([
+    expect(resultado.chamado!.comentarios.map((c) => c.texto)).toEqual([
       'Reiniciei o serviço.',
       'Segundo',
     ]);

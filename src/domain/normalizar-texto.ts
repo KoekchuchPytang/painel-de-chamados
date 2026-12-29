@@ -9,10 +9,9 @@
  *  - Valor que não é texto (undefined, null, número...) vira ''.
  *  - É idempotente: normalizar um texto já normalizado não muda nada.
  *
- * @param {unknown} texto texto original
- * @returns {string} texto normalizado
+ * Recebe `unknown` de propósito: a busca pode receber qualquer valor.
  */
-export function normalizarTexto(texto) {
+export function normalizarTexto(texto: unknown): string {
   if (typeof texto !== 'string') {
     return '';
   }

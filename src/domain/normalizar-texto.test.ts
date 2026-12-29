@@ -1,7 +1,7 @@
 // Testes de normalizarTexto. Rodam em Node: o domínio não usa DOM.
 
 import { describe, expect, it } from 'vitest';
-import { normalizarTexto } from './normalizar-texto.js';
+import { normalizarTexto } from './normalizar-texto';
 
 describe('normalizarTexto', () => {
   describe('remove acentos e converte para minúsculas', () => {

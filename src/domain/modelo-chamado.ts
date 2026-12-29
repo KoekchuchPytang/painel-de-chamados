@@ -1,62 +1,53 @@
 // Modelo do Chamado e criação de um novo Chamado.
 // Função pura: não acessa DOM, localStorage nem o relógio do sistema.
 
-import { Status } from './constantes.js';
-import { validarChamado } from './validacao-chamado.js';
+import { Status } from './constantes';
+import type { Categoria, Prioridade } from './constantes';
+import { validarChamado } from './validacao-chamado';
 
-/** @typedef {import('./constantes.js').Categoria} Categoria */
-/** @typedef {import('./constantes.js').Prioridade} Prioridade */
+export type Comentario = {
+  autor: string;
+  texto: string;
+  data: Date;
+};
 
-/**
- * @typedef {Object} Comentario
- * @property {string} autor
- * @property {string} texto
- * @property {Date} data
- */
+export type Chamado = {
+  id: string | null; // atribuído pelo repositório; null até ser salvo
+  titulo: string;
+  descricao: string;
+  categoria: Categoria;
+  prioridade: Prioridade;
+  status: Status;
+  solicitante: string; // nome do usuário atual no momento da criação
+  responsavel: string | null;
+  dataCriacao: Date;
+  dataAtualizacao: Date;
+  comentarios: Comentario[];
+};
 
-/**
- * @typedef {Object} Chamado
- * @property {string|null} id           // atribuído pelo repositório; null até ser salvo
- * @property {string} titulo
- * @property {string} descricao
- * @property {Categoria} categoria
- * @property {Prioridade} prioridade
- * @property {import('./constantes.js').Status} status
- * @property {string} solicitante       // nome do usuário atual no momento da criação
- * @property {string|null} responsavel
- * @property {Date} dataCriacao
- * @property {Date} dataAtualizacao
- * @property {Comentario[]} comentarios
- */
+export type DadosNovoChamado = {
+  titulo: string;
+  descricao: string;
+  categoria: Categoria;
+  prioridade: Prioridade;
+  solicitante: string;
+};
 
-/**
- * @typedef {Object} DadosNovoChamado
- * @property {string} titulo
- * @property {string} descricao
- * @property {Categoria} categoria
- * @property {Prioridade} prioridade
- * @property {string} solicitante
- */
+export type Erro = {
+  campo: string;
+  mensagem: string;
+};
 
-/**
- * @typedef {Object} Erro
- * @property {string} campo
- * @property {string} mensagem
- */
-
-/**
- * @typedef {Object} ResultadoCriacao
- * @property {boolean} sucesso
- * @property {Chamado} [chamado]   // presente somente quando sucesso === true
- * @property {Erro[]} [erros]      // presente somente quando sucesso === false
- */
+export type ResultadoCriacao = {
+  sucesso: boolean;
+  chamado?: Chamado; // presente somente quando sucesso === true
+  erros?: Erro[]; // presente somente quando sucesso === false
+};
 
 /**
  * Indica se o valor é um Date com data válida.
- * @param {unknown} valor
- * @returns {boolean}
  */
-function ehDataValida(valor) {
+function ehDataValida(valor: unknown): valor is Date {
   return valor instanceof Date && !Number.isNaN(valor.getTime());
 }
 
@@ -65,11 +56,12 @@ function ehDataValida(valor) {
  * Não muta `dados` nem `dataAtual` e não lê o relógio do sistema.
  * Valida os campos com `validarChamado`; com erros, devolve `{ sucesso: false, erros }`.
  *
- * @param {DadosNovoChamado} dados
- * @param {Date} dataAtual data usada como criação e última atualização
- * @returns {ResultadoCriacao}
+ * `dataAtual` é a data usada como criação e última atualização.
  */
-export function criarChamado(dados, dataAtual) {
+export function criarChamado(
+  dados: DadosNovoChamado,
+  dataAtual: Date,
+): ResultadoCriacao {
   const errosDeValidacao = validarChamado(dados);
   if (errosDeValidacao.length > 0) {
     return { sucesso: false, erros: errosDeValidacao };
@@ -87,8 +79,7 @@ export function criarChamado(dados, dataAtual) {
     };
   }
 
-  /** @type {Chamado} */
-  const chamado = {
+  const chamado: Chamado = {
     id: null,
     titulo: dados.titulo.trim(),
     descricao: dados.descricao,

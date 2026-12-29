@@ -1,7 +1,7 @@
 // Regras de permissão do Painel de Chamados.
 // Função pura: não acessa DOM, localStorage nem o relógio do sistema.
 
-import { Acao, Perfil } from './constantes.js';
+import { Acao, Perfil } from './constantes';
 
 /**
  * Indica se o perfil informado pode executar a ação informada.
@@ -9,11 +9,9 @@ import { Acao, Perfil } from './constantes.js';
  * A comparação diferencia maiúsculas de minúsculas. Perfil ou ação ausentes,
  * inválidos ou desconhecidos resultam em `false`, sem lançar erro.
  *
- * @param {Perfil} perfil
- * @param {import('./constantes.js').Acao} acao
- * @returns {boolean} verdadeiro somente quando perfil === Perfil.ATENDENTE e acao é uma Acao válida
+ * Devolve verdadeiro somente quando perfil === Perfil.ATENDENTE e acao é uma Acao válida.
  */
-export function permiteAcao(perfil, acao) {
+export function permiteAcao(perfil: Perfil, acao: Acao): boolean {
   if (perfil !== Perfil.ATENDENTE) {
     return false;
   }

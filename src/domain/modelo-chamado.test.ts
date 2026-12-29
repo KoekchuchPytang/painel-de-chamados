@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { criarChamado } from './modelo-chamado.js';
-import { Status } from './constantes.js';
+import { criarChamado } from './modelo-chamado';
+import { Status } from './constantes';
+import type { Categoria, Prioridade } from './constantes';
+import type { DadosNovoChamado } from './modelo-chamado';
 
 // Dados válidos usados em todos os testes (a validação dos campos é testada em outra tarefa).
-function dadosValidos(sobrescritas = {}) {
+function dadosValidos(
+  sobrescritas: Record<string, unknown> = {},
+): DadosNovoChamado {
+  // O cast permite sobrescrever campos com valores de teste fora do tipo.
   return {
     titulo: 'Impressora sem toner',
     descricao: 'A impressora do 2º andar parou de imprimir.',
@@ -11,7 +16,7 @@ function dadosValidos(sobrescritas = {}) {
     prioridade: 'Alta',
     solicitante: 'Ana',
     ...sobrescritas,
-  };
+  } as DadosNovoChamado;
 }
 
 describe('criarChamado', () => {
@@ -42,13 +47,13 @@ describe('criarChamado', () => {
     ['Date inválida', new Date('texto qualquer')],
     ['texto em vez de Date', '2024-05-10'],
   ])('recusa a criação quando dataAtual é %s', (_descricao, dataAtual) => {
-    const resultado = criarChamado(dadosValidos(), dataAtual);
+    const resultado = criarChamado(dadosValidos(), dataAtual as Date);
 
     expect(resultado.sucesso).toBe(false);
     expect(resultado.chamado).toBeUndefined();
     expect(resultado.erros).toHaveLength(1);
-    expect(resultado.erros[0].campo).toBe('dataAtual');
-    expect(resultado.erros[0].mensagem).toBe(
+    expect(resultado.erros![0].campo).toBe('dataAtual');
+    expect(resultado.erros![0].mensagem).toBe(
       'A data atual é obrigatória e deve ser uma data válida.',
     );
   });
@@ -60,7 +65,7 @@ describe('criarChamado', () => {
     );
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.titulo).toBe('Impressora sem toner');
+    expect(resultado.chamado!.titulo).toBe('Impressora sem toner');
   });
 
   it('grava o solicitante sem espaços nas pontas', () => {
@@ -70,7 +75,7 @@ describe('criarChamado', () => {
     );
 
     expect(resultado.sucesso).toBe(true);
-    expect(resultado.chamado.solicitante).toBe('Ana');
+    expect(resultado.chamado!.solicitante).toBe('Ana');
   });
 });
 
@@ -84,8 +89,14 @@ const descricoesValidas = [
   'A impressora do 2º andar parou de imprimir.',
   '  Acesso negado ao sistema.  ',
 ];
-const categoriasValidas = ['Hardware', 'Software', 'Rede', 'Acesso', 'Outros'];
-const prioridadesValidas = ['Baixa', 'Média', 'Alta', 'Crítica'];
+const categoriasValidas: Categoria[] = [
+  'Hardware',
+  'Software',
+  'Rede',
+  'Acesso',
+  'Outros',
+];
+const prioridadesValidas: Prioridade[] = ['Baixa', 'Média', 'Alta', 'Crítica'];
 const solicitantesValidos = ['Ana', 'Beatriz', 'José da Silva'];
 const datasValidas = [
   new Date('1970-01-01T00:00:00.000Z'),
@@ -94,7 +105,7 @@ const datasValidas = [
 ];
 
 function montarCombinacoes() {
-  const combinacoes = [];
+  const combinacoes: Array<{ dados: DadosNovoChamado; dataAtual: Date }> = [];
   for (const titulo of titulosValidos) {
     for (const descricao of descricoesValidas) {
       for (const categoria of categoriasValidas) {
@@ -132,9 +143,8 @@ describe('criarChamado: criação válida (parametrizado)', () => {
       const copiaData = new Date(dataAtual.getTime());
 
       const resultado = criarChamado(dados, dataAtual);
-
       expect(resultado.sucesso).toBe(true);
-      const { chamado } = resultado;
+      const chamado = resultado.chamado!;
       expect(chamado.titulo).toBe(dados.titulo.trim());
       expect(chamado.descricao).toBe(dados.descricao);
       expect(chamado.categoria).toBe(dados.categoria);
@@ -155,7 +165,7 @@ describe('criarChamado: criação válida (parametrizado)', () => {
 });
 
 // Variantes fixas de valor inválido por campo (sem aleatoriedade).
-const variantesInvalidas = {
+const variantesInvalidas: Record<string, unknown[]> = {
   titulo: ['', '    ', 'abcd', undefined, null, 12345],
   descricao: ['', ' \t\n ', undefined, null, 42],
   categoria: ['', 'hardware', 'Impressora', undefined, null],
@@ -172,19 +182,19 @@ const camposDoChamado = [
 const VARIANTES_POR_SUBCONJUNTO = 4;
 
 function montarCasosInvalidos() {
-  const casos = [];
+  const casos: Array<{ campos: string[]; dados: DadosNovoChamado }> = [];
   // Os 31 subconjuntos não vazios dos 5 campos, via máscara de bits.
   for (let mascara = 1; mascara < 1 << camposDoChamado.length; mascara++) {
     const campos = camposDoChamado.filter(
       (_, indice) => mascara & (1 << indice),
     );
     for (let variante = 0; variante < VARIANTES_POR_SUBCONJUNTO; variante++) {
-      const dados = dadosValidos();
+      const dados: Record<string, unknown> = dadosValidos();
       campos.forEach((campo, posicao) => {
         const lista = variantesInvalidas[campo];
         dados[campo] = lista[(variante + posicao) % lista.length];
       });
-      casos.push({ campos, dados });
+      casos.push({ campos, dados: dados as DadosNovoChamado });
     }
   }
   return casos;
@@ -204,10 +214,10 @@ describe('criarChamado: dados inválidos (parametrizado)', () => {
       expect(resultado.sucesso).toBe(false);
       expect(resultado.chamado).toBeUndefined();
       expect(resultado.erros).toHaveLength(campos.length);
-      expect(resultado.erros.map((erro) => erro.campo).sort()).toEqual(
+      expect(resultado.erros!.map((erro) => erro.campo).sort()).toEqual(
         [...campos].sort(),
       );
-      for (const erro of resultado.erros) {
+      for (const erro of resultado.erros!) {
         expect(typeof erro.mensagem).toBe('string');
         expect(erro.mensagem.length).toBeGreaterThan(0);
       }
@@ -216,7 +226,7 @@ describe('criarChamado: dados inválidos (parametrizado)', () => {
 });
 
 // Valores fixos de dataAtual inválida (sem aleatoriedade).
-const datasInvalidas = [
+const datasInvalidas: unknown[] = [
   undefined,
   null,
   new Date('texto qualquer'),
@@ -225,7 +235,11 @@ const datasInvalidas = [
 ];
 
 function montarCasosDeImutabilidade() {
-  const casos = [];
+  const casos: Array<{
+    tipo: string;
+    dados: DadosNovoChamado;
+    dataAtual: unknown;
+  }> = [];
   // Sucesso: todas as combinações válidas.
   for (const { dados, dataAtual } of montarCombinacoes()) {
     casos.push({ tipo: 'sucesso', dados, dataAtual });
@@ -260,24 +274,24 @@ describe('criarChamado: imutabilidade dos parâmetros (parametrizado)', () => {
       const copiaDados = structuredClone(dados);
       const copiaDataAtual = structuredClone(dataAtual);
 
-      const resultado = criarChamado(dados, dataAtual);
+      const resultado = criarChamado(dados, dataAtual as Date);
 
       expect(resultado.sucesso).toBe(tipo === 'sucesso');
       expect(dados).toStrictEqual(copiaDados);
       if (dataAtual instanceof Date) {
-        expect(Object.is(dataAtual.getTime(), copiaDataAtual.getTime())).toBe(
-          true,
-        );
+        expect(
+          Object.is(dataAtual.getTime(), (copiaDataAtual as Date).getTime()),
+        ).toBe(true);
       } else {
         expect(dataAtual).toStrictEqual(copiaDataAtual);
       }
 
       if (resultado.sucesso) {
         expect(resultado.chamado).not.toBe(dados);
-        expect(resultado.chamado.dataCriacao).not.toBe(dataAtual);
-        expect(resultado.chamado.dataAtualizacao).not.toBe(dataAtual);
-        expect(resultado.chamado.dataCriacao).not.toBe(
-          resultado.chamado.dataAtualizacao,
+        expect(resultado.chamado!.dataCriacao).not.toBe(dataAtual);
+        expect(resultado.chamado!.dataAtualizacao).not.toBe(dataAtual);
+        expect(resultado.chamado!.dataCriacao).not.toBe(
+          resultado.chamado!.dataAtualizacao,
         );
       }
     }

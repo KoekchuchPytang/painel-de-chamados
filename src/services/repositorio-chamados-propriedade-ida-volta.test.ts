@@ -1,26 +1,27 @@
 import { describe, it, expect } from 'vitest';
-import { CATEGORIAS, PRIORIDADES, Status } from '../domain/constantes.js';
-import { criarChamado } from '../domain/modelo-chamado.js';
-import { criarRepositorioChamadosLocalStorage } from './repositorio-chamados-local-storage.js';
+import { CATEGORIAS, PRIORIDADES, Status } from '../domain/constantes';
+import { criarChamado } from '../domain/modelo-chamado';
+import type { Chamado } from '../domain/modelo-chamado';
+import { criarRepositorioChamadosLocalStorage } from './repositorio-chamados-local-storage';
 
 // Armazenamento em memória com a mesma interface do localStorage (sem mocks).
 function criarArmazenamentoEmMemoria() {
-  const dados = new Map();
+  const dados = new Map<string, string>();
   return {
-    getItem(chave) {
-      return dados.has(chave) ? dados.get(chave) : null;
+    getItem(chave: string): string | null {
+      return dados.has(chave) ? (dados.get(chave) as string) : null;
     },
-    setItem(chave, valor) {
+    setItem(chave: string, valor: unknown): void {
       dados.set(chave, String(valor));
     },
-    removeItem(chave) {
+    removeItem(chave: string): void {
       dados.delete(chave);
     },
   };
 }
 
 // Gerador pseudoaleatório determinístico (mulberry32), para os casos serem reproduzíveis.
-function criarGerador(semente) {
+function criarGerador(semente: number): () => number {
   let estado = semente >>> 0;
   return () => {
     estado = (estado + 0x6d2b79f5) >>> 0;
@@ -43,18 +44,18 @@ const TEXTOS = [
 const SOLICITANTES = ['Ana', 'Beatriz', 'José da Silva', 'Zoë'];
 const AUTORES = ['Carlos', 'Diego', 'Ana', 'Beatriz'];
 
-function escolher(lista, aleatorio) {
+function escolher<T>(lista: readonly T[], aleatorio: () => number): T {
   return lista[Math.floor(aleatorio() * lista.length)];
 }
 
 // Data com milissegundos arbitrários (inclusive diferentes de zero).
-function gerarData(aleatorio) {
+function gerarData(aleatorio: () => number): Date {
   const base = Date.UTC(2020, 0, 1);
   return new Date(base + Math.floor(aleatorio() * 6 * 365 * 24 * 3600 * 1000));
 }
 
 // Gera um Chamado válido pelo domínio, com 0 ou mais comentários e status variado.
-function gerarChamadoValido(indice) {
+function gerarChamadoValido(indice: number): Chamado {
   const aleatorio = criarGerador(indice + 1);
   const resultado = criarChamado(
     {
@@ -80,7 +81,7 @@ function gerarChamadoValido(indice) {
 
   const status = escolher(Object.values(Status), aleatorio);
   return {
-    ...resultado.chamado,
+    ...resultado.chamado!,
     status,
     responsavel: status === Status.ABERTO ? null : escolher(AUTORES, aleatorio),
     dataAtualizacao: gerarData(aleatorio),
@@ -112,11 +113,11 @@ describe('Property 15: ida e volta do repositório', () => {
     const esperado = { ...copiaAntes, id: salvo.id };
 
     // Chamado devolvido ao salvar, lido por id, listado e lido por nova instância.
-    const lidoPorId = repositorio.buscarPorId(salvo.id);
+    const lidoPorId = repositorio.buscarPorId(salvo.id!)!;
     const lidoNaLista = repositorio.listarTodos();
     const lidoPorOutraInstancia = criarRepositorioChamadosLocalStorage(
       armazenamento,
-    ).buscarPorId(salvo.id);
+    ).buscarPorId(salvo.id!);
 
     expect(salvo).toEqual(esperado);
     expect(lidoPorId).toEqual(esperado);

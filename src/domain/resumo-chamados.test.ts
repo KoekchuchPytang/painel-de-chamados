@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ORDEM_STATUS, PRIORIDADES, Status } from './constantes.js';
-import { resumirChamados } from './resumo-chamados.js';
+import { ORDEM_STATUS, PRIORIDADES, Status } from './constantes';
+import type { Chamado } from './modelo-chamado';
+import { resumirChamados } from './resumo-chamados';
 
 // Chamado mínimo: o resumo só olha status e prioridade.
-function chamado(status, prioridade) {
-  return { status, prioridade };
+function chamado(status: string, prioridade: string): Chamado {
+  // Texto no lugar de Status/Prioridade: o resumo também recebe valores desconhecidos.
+  return { status, prioridade } as unknown as Chamado;
 }
 
 describe('resumirChamados', () => {

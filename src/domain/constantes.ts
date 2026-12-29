@@ -2,42 +2,46 @@
 // Todas as comparações de perfil, status e ação devem usar estas constantes,
 // nunca textos repetidos pelo código.
 
-/** @typedef {'Solicitante' | 'Atendente'} Perfil */
-/** @type {{ SOLICITANTE: 'Solicitante', ATENDENTE: 'Atendente' }} */
-export const Perfil = { SOLICITANTE: 'Solicitante', ATENDENTE: 'Atendente' };
+export const Perfil = {
+  SOLICITANTE: 'Solicitante',
+  ATENDENTE: 'Atendente',
+} as const;
+// União dos valores de Perfil: 'Solicitante' | 'Atendente'
+export type Perfil = (typeof Perfil)[keyof typeof Perfil];
 
-/** @typedef {'Aberto' | 'Em andamento' | 'Resolvido' | 'Fechado'} Status */
-/** @type {{ ABERTO: Status, EM_ANDAMENTO: Status, RESOLVIDO: Status, FECHADO: Status }} */
 export const Status = {
   ABERTO: 'Aberto',
   EM_ANDAMENTO: 'Em andamento',
   RESOLVIDO: 'Resolvido',
   FECHADO: 'Fechado',
-};
+} as const;
+// União dos valores de Status: 'Aberto' | 'Em andamento' | 'Resolvido' | 'Fechado'
+export type Status = (typeof Status)[keyof typeof Status];
 
-/**
- * Ordem de avanço dos status usada pelas regras de status.
- * @type {Status[]}
- */
+/** Ordem de avanço dos status usada pelas regras de status. */
 export const ORDEM_STATUS = [
   Status.ABERTO,
   Status.EM_ANDAMENTO,
   Status.RESOLVIDO,
   Status.FECHADO,
-];
+] as const;
 
-/** @typedef {'Hardware' | 'Software' | 'Rede' | 'Acesso' | 'Outros'} Categoria */
-/** @type {Categoria[]} */
-export const CATEGORIAS = ['Hardware', 'Software', 'Rede', 'Acesso', 'Outros'];
+export const CATEGORIAS = [
+  'Hardware',
+  'Software',
+  'Rede',
+  'Acesso',
+  'Outros',
+] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
 
-/** @typedef {'Baixa' | 'Média' | 'Alta' | 'Crítica'} Prioridade */
-/** @type {Prioridade[]} */
-export const PRIORIDADES = ['Baixa', 'Média', 'Alta', 'Crítica'];
+export const PRIORIDADES = ['Baixa', 'Média', 'Alta', 'Crítica'] as const;
+export type Prioridade = (typeof PRIORIDADES)[number];
 
-/** @typedef {'assumir' | 'mudarStatus' | 'fechar'} Acao */
-/** @type {{ ASSUMIR: Acao, MUDAR_STATUS: Acao, FECHAR: Acao }} */
 export const Acao = {
   ASSUMIR: 'assumir',
   MUDAR_STATUS: 'mudarStatus',
   FECHAR: 'fechar',
-};
+} as const;
+// União dos valores de Acao: 'assumir' | 'mudarStatus' | 'fechar'
+export type Acao = (typeof Acao)[keyof typeof Acao];

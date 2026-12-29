@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Acao, Perfil } from './constantes.js';
-import { permiteAcao } from './permissoes.js';
+import { Acao, Perfil } from './constantes';
+import { permiteAcao } from './permissoes';
 
 describe('permiteAcao', () => {
   describe('tabela de perfis e ações', () => {
@@ -26,13 +26,15 @@ describe('permiteAcao', () => {
       ['caixa maiúscula', 'ATENDENTE'],
     ])('perfil %s devolve false sem lançar erro', (_descricao, perfil) => {
       for (const acao of Object.values(Acao)) {
-        expect(() => permiteAcao(perfil, acao)).not.toThrow();
-        expect(permiteAcao(perfil, acao)).toBe(false);
+        expect(() =>
+          permiteAcao(perfil as unknown as Perfil, acao),
+        ).not.toThrow();
+        expect(permiteAcao(perfil as unknown as Perfil, acao)).toBe(false);
       }
     });
 
     it('chamada sem argumentos devolve false', () => {
-      expect(permiteAcao()).toBe(false);
+      expect((permiteAcao as unknown as () => boolean)()).toBe(false);
     });
   });
 
@@ -46,13 +48,21 @@ describe('permiteAcao', () => {
     ])(
       'ação %s devolve false para o Atendente sem lançar erro',
       (_descricao, acao) => {
-        expect(() => permiteAcao(Perfil.ATENDENTE, acao)).not.toThrow();
-        expect(permiteAcao(Perfil.ATENDENTE, acao)).toBe(false);
+        expect(() =>
+          permiteAcao(Perfil.ATENDENTE, acao as unknown as Acao),
+        ).not.toThrow();
+        expect(permiteAcao(Perfil.ATENDENTE, acao as unknown as Acao)).toBe(
+          false,
+        );
       },
     );
 
     it('perfil Atendente sem ação devolve false', () => {
-      expect(permiteAcao(Perfil.ATENDENTE)).toBe(false);
+      expect(
+        (permiteAcao as unknown as (perfil: Perfil) => boolean)(
+          Perfil.ATENDENTE,
+        ),
+      ).toBe(false);
     });
   });
 });
@@ -92,9 +102,12 @@ describe('Property 12 (permissões)', () => {
     'permiteAcao(%j, %j) só é true para Atendente com ação válida',
     (perfil, acao) => {
       const esperado =
-        perfil === Perfil.ATENDENTE && Object.values(Acao).includes(acao);
-      expect(() => permiteAcao(perfil, acao)).not.toThrow();
-      expect(permiteAcao(perfil, acao)).toBe(esperado);
+        perfil === Perfil.ATENDENTE &&
+        (Object.values(Acao) as unknown[]).includes(acao);
+      const perfilTipado = perfil as unknown as Perfil;
+      const acaoTipada = acao as unknown as Acao;
+      expect(() => permiteAcao(perfilTipado, acaoTipada)).not.toThrow();
+      expect(permiteAcao(perfilTipado, acaoTipada)).toBe(esperado);
     },
   );
 });

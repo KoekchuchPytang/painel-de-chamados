@@ -1,23 +1,18 @@
 // Filtragem de chamados por status, categoria e prioridade.
 // Funções puras: sem DOM, sem localStorage e sem ler o relógio.
 
-import { CATEGORIAS, PRIORIDADES, Status } from './constantes.js';
-import { normalizarTexto } from './normalizar-texto.js';
+import { CATEGORIAS, PRIORIDADES, Status } from './constantes';
+import type { Chamado } from './modelo-chamado';
+import { normalizarTexto } from './normalizar-texto';
 
-/** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
+export type Filtros = {
+  status: string; // um valor de Status, ou '' para "Todos"
+  categoria: string; // um valor de CATEGORIAS, ou '' para "Todas"
+  prioridade: string; // um valor de PRIORIDADES, ou '' para "Todas"
+};
 
-/**
- * @typedef {Object} Filtros
- * @property {string} status       um valor de Status, ou '' para "Todos"
- * @property {string} categoria    um valor de CATEGORIAS, ou '' para "Todas"
- * @property {string} prioridade   um valor de PRIORIDADES, ou '' para "Todas"
- */
-
-/**
- * Filtros sem nenhuma seleção. Congelado para ninguém alterar por engano.
- * @type {Readonly<Filtros>}
- */
-export const FILTROS_VAZIOS = Object.freeze({
+/** Filtros sem nenhuma seleção. Congelado para ninguém alterar por engano. */
+export const FILTROS_VAZIOS: Readonly<Filtros> = Object.freeze({
   status: '',
   categoria: '',
   prioridade: '',
@@ -26,11 +21,11 @@ export const FILTROS_VAZIOS = Object.freeze({
 /**
  * Diz se um filtro está ativo, ou seja, se o valor pertence ao conjunto válido.
  * Valores fora do conjunto ('' , undefined, null, textos desconhecidos) contam como inativos.
- * @param {unknown} valor valor escolhido no filtro
- * @param {unknown[]} valoresValidos valores permitidos
- * @returns {boolean}
  */
-function filtroAtivo(valor, valoresValidos) {
+function filtroAtivo(
+  valor: unknown,
+  valoresValidos: readonly unknown[],
+): boolean {
   return valoresValidos.includes(valor);
 }
 
@@ -43,17 +38,12 @@ function filtroAtivo(valor, valoresValidos) {
  *    no título e na descrição; termo vazio ou só espaços não filtra.
  *  - Não altera a lista nem os chamados recebidos.
  *  - Se `chamados` não for uma lista, devolve [].
- *
- * @param {Chamado[]} chamados lista de chamados
- * @param {Partial<Filtros>} [filtros] filtros escolhidos
- * @param {string} [termoBusca] texto procurado no título e na descrição
- * @returns {Chamado[]}
  */
 export function filtrarChamados(
-  chamados,
-  filtros = FILTROS_VAZIOS,
-  termoBusca = '',
-) {
+  chamados: Chamado[],
+  filtros: Partial<Filtros> = FILTROS_VAZIOS,
+  termoBusca: string = '',
+): Chamado[] {
   if (!Array.isArray(chamados)) {
     return [];
   }

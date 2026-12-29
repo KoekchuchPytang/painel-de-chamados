@@ -1,15 +1,22 @@
 // Resumo dos chamados: total e contagem por status e por prioridade.
 // Função pura: não usa DOM nem localStorage e não altera a lista recebida.
 
-import { ORDEM_STATUS, PRIORIDADES } from './constantes.js';
+import { ORDEM_STATUS, PRIORIDADES } from './constantes';
+import type { Chamado } from './modelo-chamado';
+
+export type ResumoChamados = {
+  total: number;
+  porStatus: Record<string, number>;
+  porPrioridade: Record<string, number>;
+};
 
 /**
  * Cria um objeto com todas as chaves informadas e contagem 0 em cada uma.
- * @param {string[]} chaves
- * @returns {Record<string, number>}
  */
-function criarContagensZeradas(chaves) {
-  const contagens = {};
+function criarContagensZeradas(
+  chaves: readonly string[],
+): Record<string, number> {
+  const contagens: Record<string, number> = {};
   for (const chave of chaves) {
     contagens[chave] = 0;
   }
@@ -23,15 +30,8 @@ function criarContagensZeradas(chaves) {
  * - As chaves existem mesmo com contagem 0.
  * - Status ou prioridade desconhecidos não são contados (e não dão erro),
  *   mas o chamado continua somando no `total`.
- *
- * @param {Array<import('./modelo-chamado.js').Chamado>} chamados
- * @returns {{
- *   total: number,
- *   porStatus: Record<string, number>,
- *   porPrioridade: Record<string, number>
- * }}
  */
-export function resumirChamados(chamados) {
+export function resumirChamados(chamados: Chamado[]): ResumoChamados {
   const porStatus = criarContagensZeradas(ORDEM_STATUS);
   const porPrioridade = criarContagensZeradas(PRIORIDADES);
 

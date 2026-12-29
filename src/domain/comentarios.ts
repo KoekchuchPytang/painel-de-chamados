@@ -1,32 +1,26 @@
 // Comentários do Chamado.
 // Função pura: não acessa DOM, localStorage nem o relógio do sistema.
 
-import { Status } from './constantes.js';
+import { Status } from './constantes';
+import type { Chamado } from './modelo-chamado';
 
-/** @typedef {import('./modelo-chamado.js').Chamado} Chamado */
-
-/**
- * @typedef {Object} ResultadoComentario
- * @property {boolean} sucesso
- * @property {Chamado} [chamado]   // novo objeto, presente somente quando sucesso === true
- * @property {string} [motivo]     // mensagem em português, presente somente quando sucesso === false
- */
+export type ResultadoComentario = {
+  sucesso: boolean;
+  chamado?: Chamado; // novo objeto, presente somente quando sucesso === true
+  motivo?: string; // mensagem em português, presente somente quando sucesso === false
+};
 
 /**
  * Indica se o valor é um Date com data válida.
- * @param {unknown} valor
- * @returns {boolean}
  */
-function ehDataValida(valor) {
+function ehDataValida(valor: unknown): valor is Date {
   return valor instanceof Date && !Number.isNaN(valor.getTime());
 }
 
 /**
  * Indica se o valor é um texto com algum conteúdo além de espaços.
- * @param {unknown} valor
- * @returns {boolean}
  */
-function temConteudo(valor) {
+function temConteudo(valor: unknown): valor is string {
   return typeof valor === 'string' && valor.trim() !== '';
 }
 
@@ -36,13 +30,15 @@ function temConteudo(valor) {
  * Não muta `chamado`; em sucesso devolve um novo objeto, em recusa devolve o motivo.
  * Lança `Error` quando `dataAtual` é ausente ou inválida (erro de uso da função).
  *
- * @param {Chamado} chamado
- * @param {string} autor nome de quem comenta
- * @param {string} texto conteúdo do comentário (gravado sem espaços nas pontas)
- * @param {Date} dataAtual data do comentário e da última atualização
- * @returns {ResultadoComentario}
+ * `autor` é o nome de quem comenta; `texto` é gravado sem espaços nas pontas;
+ * `dataAtual` é a data do comentário e da última atualização.
  */
-export function adicionarComentario(chamado, autor, texto, dataAtual) {
+export function adicionarComentario(
+  chamado: Chamado,
+  autor: string,
+  texto: string,
+  dataAtual: Date,
+): ResultadoComentario {
   if (!ehDataValida(dataAtual)) {
     throw new Error('A data atual é obrigatória e deve ser uma data válida.');
   }
