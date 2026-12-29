@@ -2,8 +2,8 @@
 // Os hashes continuam os mesmos: #/, #/resumo, #/novo e #/chamado/<id>.
 import { Route, Routes, useLocation } from 'react-router';
 import { Casca } from '../components/casca';
-import { PonteLegada } from '../components/ponte-legada';
 import { interpretarHash } from '../components/rotas';
+import { PaginaDetalhe } from './pagina-detalhe';
 import { PaginaLista } from './pagina-lista';
 import { PaginaNovo } from './pagina-novo';
 import { PaginaNaoEncontrada } from './pagina-nao-encontrada';
@@ -17,7 +17,7 @@ function RotaDetalhe() {
   if (rota.tipo !== 'detalhe') {
     return <PaginaNaoEncontrada />;
   }
-  return <PonteLegada tipo="detalhe" id={rota.id} />;
+  return <PaginaDetalhe key={rota.id} id={rota.id} />;
 }
 
 export function Aplicacao() {
