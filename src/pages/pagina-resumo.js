@@ -3,11 +3,11 @@ import {
   criarBadgeStatus,
 } from '../components/badges.js';
 import { criarElemento } from '../components/elemento.js';
-import { ORDEM_STATUS, PRIORIDADES } from '../domain/constantes.js';
-import { resumirChamados } from '../domain/resumo-chamados.js';
+import { ORDEM_STATUS, PRIORIDADES } from '../domain/constantes';
+import { resumirChamados } from '../domain/resumo-chamados';
 
 /**
- * @typedef {import('../services/repositorio-chamados.js').RepositorioChamados} RepositorioChamados
+ * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados
  */
 
 /**

@@ -3,8 +3,8 @@
 // Todas as regras de validação ficam em src/domain.
 // Os erros de validação devolvidos pelo domínio são exibidos ao lado dos campos.
 
-import { criarChamado } from '../domain/modelo-chamado.js';
-import { CATEGORIAS, PRIORIDADES } from '../domain/constantes.js';
+import { criarChamado } from '../domain/modelo-chamado';
+import { CATEGORIAS, PRIORIDADES } from '../domain/constantes';
 import { criarElemento } from './elemento.js';
 import { HASH_LISTA } from './rotas.js';
 
@@ -47,7 +47,7 @@ function criarSelect(id, textoInicial, valores) {
  *     aoMudarUsuario: (ouvinte: (usuario: { nome: string }) => void) => () => void,
  *   },
  *   obterDataAtual: () => Date,
- *   aoCriar: (chamado: import('../domain/modelo-chamado.js').Chamado) => void,
+ *   aoCriar: (chamado: import('../domain/modelo-chamado').Chamado) => void,
  * }} parametros
  * @returns {{ elemento: HTMLFormElement, destruir: () => void }}
  *   `destruir` cancela a assinatura em `aoMudarUsuario`.

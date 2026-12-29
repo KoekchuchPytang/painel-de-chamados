@@ -2,8 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { criarPaginaNovo } from './pagina-novo.js';
 import { montarHashDetalhe } from '../components/rotas.js';
-import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage.js';
-import { criarSessao } from '../session/sessao.js';
+import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage';
+import { criarSessao } from '../session/sessao';
 import { criarArmazenamentoEmMemoria } from '../testes/auxiliares.js';
 
 // Data fixa passada por parâmetro.

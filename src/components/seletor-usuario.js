@@ -1,16 +1,16 @@
 // Seletor de usuário: lista os usuários de demonstração e troca o usuário da sessão.
 // Não há campo de texto, login nem senha: só se escolhe alguém da lista fixa.
 
-import { LISTA_DE_USUARIOS } from '../session/usuarios-demo.js';
+import { LISTA_DE_USUARIOS } from '../session/usuarios-demo';
 import { criarElemento } from './elemento.js';
 
 /**
  * Cria o seletor de usuário (label + select).
  *
  * @param {{
- *   obterUsuarioAtual: () => import('../session/usuarios-demo.js').UsuarioDemo,
+ *   obterUsuarioAtual: () => import('../session/usuarios-demo').UsuarioDemo,
  *   selecionarUsuario: (nome: string) => void,
- *   aoMudarUsuario: (ouvinte: (usuario: import('../session/usuarios-demo.js').UsuarioDemo) => void) => () => void,
+ *   aoMudarUsuario: (ouvinte: (usuario: import('../session/usuarios-demo').UsuarioDemo) => void) => () => void,
  * }} sessao sessão criada por `criarSessao`
  * @returns {{ elemento: HTMLElement, destruir: () => void }}
  *   `destruir` cancela a assinatura em `aoMudarUsuario`.

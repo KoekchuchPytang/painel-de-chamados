@@ -3,13 +3,13 @@ import { criarDetalheChamado } from '../components/detalhe-chamado.js';
 import { criarElemento } from '../components/elemento.js';
 import { criarFormularioComentario } from '../components/formulario-comentario.js';
 import { criarListaComentarios } from '../components/lista-comentarios.js';
-import { adicionarComentario } from '../domain/comentarios.js';
-import { Status } from '../domain/constantes.js';
+import { adicionarComentario } from '../domain/comentarios';
+import { Status } from '../domain/constantes';
 import { HASH_LISTA } from '../components/rotas.js';
 
 /**
- * @typedef {import('../services/repositorio-chamados.js').RepositorioChamados} RepositorioChamados
- * @typedef {ReturnType<typeof import('../session/sessao.js').criarSessao>} Sessao
+ * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados
+ * @typedef {ReturnType<typeof import('../session/sessao').criarSessao>} Sessao
  */
 
 const MENSAGEM_ERRO_LEITURA =

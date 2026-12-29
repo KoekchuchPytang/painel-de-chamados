@@ -1,4 +1,4 @@
-import { estaParado } from '../domain/chamado-parado.js';
+import { estaParado } from '../domain/chamado-parado';
 import { criarElemento } from './elemento.js';
 
 // Texto do aviso. Fica em texto (e não só em cor) para ser acessível.
@@ -9,7 +9,7 @@ export const TEXTO_AVISO_PARADO = 'Parado há mais de 3 dias';
  * Devolve null quando não há o que avisar: chamado recente, Resolvido, Fechado
  * ou quando `obterDataAtual` não foi informada (sem data, não dá para avaliar).
  * A regra de "parado" vive no domínio; aqui só se decide mostrar ou não.
- * @param {import('../domain/modelo-chamado.js').Chamado} chamado
+ * @param {import('../domain/modelo-chamado').Chamado} chamado
  * @param {(() => Date)|undefined} obterDataAtual devolve a data atual
  * @returns {HTMLElement|null}
  */

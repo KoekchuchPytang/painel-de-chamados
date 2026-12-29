@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { criarFormularioNovoChamado } from './formulario-novo-chamado.js';
-import { CATEGORIAS, PRIORIDADES } from '../domain/constantes.js';
-import { validarChamado } from '../domain/validacao-chamado.js';
-import { criarChamado } from '../domain/modelo-chamado.js';
-import { criarSessao } from '../session/sessao.js';
+import { CATEGORIAS, PRIORIDADES } from '../domain/constantes';
+import { validarChamado } from '../domain/validacao-chamado';
+import { criarChamado } from '../domain/modelo-chamado';
+import { criarSessao } from '../session/sessao';
 import { criarArmazenamentoEmMemoria } from '../testes/auxiliares.js';
 
 // criarChamado vira um espião que mantém o comportamento real por padrão.
 // Nos testes de erros fora de campo, simulamos o retorno com mockReturnValueOnce.
-vi.mock('../domain/modelo-chamado.js', async (importarOriginal) => {
+vi.mock('../domain/modelo-chamado', async (importarOriginal) => {
   const original = await importarOriginal();
   return { ...original, criarChamado: vi.fn(original.criarChamado) };
 });

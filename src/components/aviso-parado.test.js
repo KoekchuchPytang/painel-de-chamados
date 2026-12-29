@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { Status } from '../domain/constantes.js';
+import { Status } from '../domain/constantes';
 import { criarChamadoDeTeste } from '../testes/auxiliares.js';
 import { criarCardChamado } from './card-chamado.js';
 import { criarDetalheChamado } from './detalhe-chamado.js';

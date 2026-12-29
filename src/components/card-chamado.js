@@ -30,7 +30,7 @@ function criarLinhaDoCard(rotulo, campo, valor) {
  * categoria, solicitante, responsavel ("Sem responsável" quando null) e dataCriacao.
  * O único link do card é o do título.
  * Se o chamado estiver parado, mostra o aviso "Parado há mais de 3 dias" abaixo do título.
- * @param {import('../domain/modelo-chamado.js').Chamado} chamado
+ * @param {import('../domain/modelo-chamado').Chamado} chamado
  * @param {() => Date} [obterDataAtual] devolve a data atual; sem ela, não há aviso
  * @returns {HTMLElement}
  */

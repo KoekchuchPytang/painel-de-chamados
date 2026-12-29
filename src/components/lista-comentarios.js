@@ -13,7 +13,7 @@ const TEXTO_SEM_COMENTARIOS = 'Nenhum comentário ainda.';
  * lista), então a lista é mostrada na ordem em que está.
  * Sem comentários, mostra "Nenhum comentário ainda.".
  *
- * @param {import('../domain/modelo-chamado.js').Comentario[]} comentarios
+ * @param {import('../domain/modelo-chamado').Comentario[]} comentarios
  * @returns {HTMLElement}
  */
 export function criarListaComentarios(comentarios) {

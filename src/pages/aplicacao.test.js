@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { montarAplicacao } from './aplicacao.js';
 import { criarCasca } from '../components/casca.js';
-import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage.js';
-import { criarSessao } from '../session/sessao.js';
+import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage';
+import { criarSessao } from '../session/sessao';
 import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,

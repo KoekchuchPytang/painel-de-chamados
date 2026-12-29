@@ -2,18 +2,18 @@
 // O componente só decide QUAIS botões aparecer e avisa a página quando um é clicado.
 // As regras de negócio (transições e permissões) ficam em src/domain.
 
-import { Acao, Status } from '../domain/constantes.js';
+import { Acao, Status } from '../domain/constantes';
 import {
   assumirChamado,
   mudarStatus,
   reabrirChamado,
-} from '../domain/regras-status.js';
+} from '../domain/regras-status';
 import { criarElemento } from './elemento.js';
 
-/** @typedef {import('../domain/modelo-chamado.js').Chamado} Chamado */
-/** @typedef {import('../domain/constantes.js').Perfil} Perfil */
-/** @typedef {import('../domain/regras-status.js').Usuario} Usuario */
-/** @typedef {import('../domain/regras-status.js').ResultadoTransicao} ResultadoTransicao */
+/** @typedef {import('../domain/modelo-chamado').Chamado} Chamado */
+/** @typedef {import('../domain/constantes').Perfil} Perfil */
+/** @typedef {import('../domain/regras-status').Usuario} Usuario */
+/** @typedef {import('../domain/regras-status').ResultadoTransicao} ResultadoTransicao */
 
 /**
  * Descritor de uma ação de status: liga o botão, a permissão, o status

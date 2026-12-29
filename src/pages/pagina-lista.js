@@ -2,15 +2,12 @@ import { criarBarraControles } from '../components/barra-controles.js';
 import { criarElemento } from '../components/elemento.js';
 import { criarListaChamados } from '../components/lista-chamados.js';
 import { HASH_NOVO } from '../components/rotas.js';
-import {
-  FILTROS_VAZIOS,
-  filtrarChamados,
-} from '../domain/filtragem-chamados.js';
-import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados.js';
+import { FILTROS_VAZIOS, filtrarChamados } from '../domain/filtragem-chamados';
+import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados';
 
 /**
- * @typedef {import('../services/repositorio-chamados.js').RepositorioChamados} RepositorioChamados
- * @typedef {ReturnType<typeof import('../session/sessao.js').criarSessao>} Sessao
+ * @typedef {import('../services/repositorio-chamados').RepositorioChamados} RepositorioChamados
+ * @typedef {ReturnType<typeof import('../session/sessao').criarSessao>} Sessao
  * @typedef {import('../components/barra-controles.js').EstadoLista} EstadoLista
  */
 
@@ -40,7 +37,7 @@ export function criarPaginaLista({ repositorio, obterDataAtual }) {
   ]);
 
   // Única leitura do repositório. Se falhar, mostramos só o aviso de erro.
-  /** @type {Array<import('../domain/modelo-chamado.js').Chamado>} */
+  /** @type {Array<import('../domain/modelo-chamado').Chamado>} */
   let chamadosLidos;
   try {
     chamadosLidos = repositorio.listarTodos();
@@ -100,7 +97,7 @@ export function criarPaginaLista({ repositorio, obterDataAtual }) {
 
 /**
  * Monta os elementos da região de resultados.
- * @param {Array<import('../domain/modelo-chamado.js').Chamado>} chamados
+ * @param {Array<import('../domain/modelo-chamado').Chamado>} chamados
  *   chamados já filtrados e ordenados
  * @param {boolean} repositorioVazio true se não existe nenhum chamado cadastrado
  * @param {(() => Date)|undefined} obterDataAtual usada no aviso de chamado parado

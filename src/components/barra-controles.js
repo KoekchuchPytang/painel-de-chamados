@@ -2,12 +2,12 @@
 // O componente só monta os controles e avisa a página quando algo muda.
 // Filtrar e ordenar são regras do domínio e acontecem na página, não aqui.
 
-import { CATEGORIAS, PRIORIDADES, Status } from '../domain/constantes.js';
-import { Ordenacao } from '../domain/ordenacao-chamados.js';
+import { CATEGORIAS, PRIORIDADES, Status } from '../domain/constantes';
+import { Ordenacao } from '../domain/ordenacao-chamados';
 import { criarElemento } from './elemento.js';
 
-/** @typedef {import('../domain/filtragem-chamados.js').Filtros} Filtros */
-/** @typedef {import('../domain/ordenacao-chamados.js').OrdenacaoPorData} OrdenacaoPorData */
+/** @typedef {import('../domain/filtragem-chamados').Filtros} Filtros */
+/** @typedef {import('../domain/ordenacao-chamados').OrdenacaoPorData} OrdenacaoPorData */
 
 /**
  * Estado da página de lista (filtros, busca e ordenação).

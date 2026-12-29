@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { criarPaginaLista } from './pagina-lista.js';
-import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage.js';
-import { criarSessao } from '../session/sessao.js';
-import { Status } from '../domain/constantes.js';
-import { filtrarChamados } from '../domain/filtragem-chamados.js';
-import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados.js';
+import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage';
+import { criarSessao } from '../session/sessao';
+import { Status } from '../domain/constantes';
+import { filtrarChamados } from '../domain/filtragem-chamados';
+import { Ordenacao, ordenarChamados } from '../domain/ordenacao-chamados';
 import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,

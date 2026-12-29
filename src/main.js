@@ -8,8 +8,8 @@ import './styles/componentes.css';
 import './styles/paginas.css';
 
 import { montarAplicacao } from './pages/aplicacao.js';
-import { criarRepositorioChamadosLocalStorage } from './services/repositorio-chamados-local-storage.js';
-import { criarSessao } from './session/sessao.js';
+import { criarRepositorioChamadosLocalStorage } from './services/repositorio-chamados-local-storage';
+import { criarSessao } from './session/sessao';
 
 // Instâncias reais: dados dos chamados no localStorage e perfil atual na sessão.
 const repositorio = criarRepositorioChamadosLocalStorage();

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { criarPaginaDetalhe } from './pagina-detalhe.js';
-import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage.js';
-import { criarSessao } from '../session/sessao.js';
+import { criarRepositorioChamadosLocalStorage } from '../services/repositorio-chamados-local-storage';
+import { criarSessao } from '../session/sessao';
 import {
   criarArmazenamentoEmMemoria,
   criarChamadoDeTeste,
 } from '../testes/auxiliares.js';
-import { Status } from '../domain/constantes.js';
+import { Status } from '../domain/constantes';
 
 const DATA_FIXA = new Date('2025-03-11T15:30:00Z');
 

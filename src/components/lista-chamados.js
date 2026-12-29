@@ -6,7 +6,7 @@ import { criarElemento } from './elemento.js';
  * na mesma ordem em que foram recebidos.
  * Não decide estados vazios: com lista vazia, devolve um <ul> sem itens
  * (quem mostra "Nenhum chamado..." é a página).
- * @param {Array<import('../domain/modelo-chamado.js').Chamado>} chamados
+ * @param {Array<import('../domain/modelo-chamado').Chamado>} chamados
  * @param {() => Date} [obterDataAtual] repassada aos cards para o aviso de parado
  * @returns {HTMLElement}
  */
