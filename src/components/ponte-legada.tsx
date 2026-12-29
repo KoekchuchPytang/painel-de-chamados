@@ -5,9 +5,9 @@
 import { useEffect, useRef } from 'react';
 import { useDataAtual, useRepositorio, useSessao } from '../contexto';
 import { criarPaginaDetalhe } from '../pages/pagina-detalhe.js';
-import { criarPaginaNovo } from '../pages/pagina-novo.js';
 
-type PropriedadesPonte = { tipo: 'novo' } | { tipo: 'detalhe'; id: string }; // a página antiga de detalhe recebe o id como 2º argumento
+// Só a página de detalhe ainda é antiga (a de novo chamado já é React).
+type PropriedadesPonte = { tipo: 'detalhe'; id: string };
 
 export function PonteLegada(propriedades: PropriedadesPonte) {
   const repositorio = useRepositorio();
@@ -15,8 +15,7 @@ export function PonteLegada(propriedades: PropriedadesPonte) {
   const obterDataAtual = useDataAtual();
   const divRef = useRef<HTMLDivElement>(null);
   // Só o id muda a página de detalhe; guardamos para usar nas dependências do efeito.
-  const id = propriedades.tipo === 'detalhe' ? propriedades.id : undefined;
-  const tipo = propriedades.tipo;
+  const id = propriedades.id;
 
   useEffect(() => {
     // Navegar = trocar o hash da URL (o HashRouter reage a essa troca).
@@ -24,10 +23,7 @@ export function PonteLegada(propriedades: PropriedadesPonte) {
       window.location.hash = hash;
     };
     const dependencias = { repositorio, sessao, obterDataAtual, navegar };
-    const pagina =
-      tipo === 'detalhe' && id !== undefined
-        ? criarPaginaDetalhe(dependencias, id)
-        : criarPaginaNovo(dependencias);
+    const pagina = criarPaginaDetalhe(dependencias, id);
     const div = divRef.current;
     div?.replaceChildren(pagina.elemento);
     // Ao desmontar: cancela as inscrições da página antiga e limpa a div.
@@ -35,7 +31,7 @@ export function PonteLegada(propriedades: PropriedadesPonte) {
       pagina.destruir();
       div?.replaceChildren();
     };
-  }, [tipo, id, repositorio, sessao, obterDataAtual]);
+  }, [id, repositorio, sessao, obterDataAtual]);
 
   return <div ref={divRef} />;
 }

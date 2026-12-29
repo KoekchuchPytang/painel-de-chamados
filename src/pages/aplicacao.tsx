@@ -5,6 +5,7 @@ import { Casca } from '../components/casca';
 import { PonteLegada } from '../components/ponte-legada';
 import { interpretarHash } from '../components/rotas';
 import { PaginaLista } from './pagina-lista';
+import { PaginaNovo } from './pagina-novo';
 import { PaginaNaoEncontrada } from './pagina-nao-encontrada';
 import { PaginaResumo } from './pagina-resumo';
 
@@ -26,7 +27,7 @@ export function Aplicacao() {
       <Route element={<Casca />}>
         <Route path="/" element={<PaginaLista />} />
         <Route path="/resumo" element={<PaginaResumo />} />
-        <Route path="/novo" element={<PonteLegada tipo="novo" />} />
+        <Route path="/novo" element={<PaginaNovo />} />
         <Route path="/chamado/:id" element={<RotaDetalhe />} />
         <Route path="*" element={<PaginaNaoEncontrada />} />
       </Route>
