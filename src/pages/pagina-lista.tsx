@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BarraControles } from '../components/barra-controles';
 import type { EstadoLista } from '../components/barra-controles';
+import { BotaoExportarCsv } from '../components/botao-exportar-csv';
 import { ListaChamados } from '../components/lista-chamados';
 import { HASH_NOVO } from '../components/rotas';
 import { useRepositorio } from '../contexto';
@@ -67,6 +68,7 @@ export function PaginaLista() {
         <p className="contador" aria-live="polite">
           {quantidade === 1 ? '1 chamado' : `${quantidade} chamados`}
         </p>
+        <BotaoExportarCsv chamados={ordenados} />
         {quantidade === 0 && chamados.length === 0 && (
           <>
             <p className="mensagem-vazia">Nenhum chamado cadastrado.</p>
