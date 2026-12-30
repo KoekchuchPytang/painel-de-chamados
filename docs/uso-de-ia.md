@@ -56,6 +56,13 @@ Depois da entrega inicial, migrei o projeto de JavaScript para TypeScript (modo 
 - **Git pela IA.** Nessa fase liberei o Git para as sessões (branches, commits, push e abertura de PR). O merge continuou sendo meu.
 - **Erro meu.** Em um PR fiz o merge antes de commitar o trabalho da sessão. Nada se perdeu, porque as mudanças continuavam na pasta, e abri um novo PR com o restante.
 
+## Modo escuro
+Issue #39, feita numa sessão curta, sem spec formal.
+- **O que a IA fez.** Separou a regra do tema (função pura em `src/domain/tema.ts`) da leitura e gravação no `localStorage` e do atributo `data-tema` no `<html>` (`src/session/tema.ts`). Definiu as cores do tema escuro nos mesmos tokens e criou o botão na casca, com `aria-pressed`.
+- **Contraste.** Pedi a conferência dos badges nos dois temas. A IA calculou as razões com a fórmula da WCAG e transformou o cálculo em teste, que lê o `tokens.css`. Todos os pares passaram de 4,5:1 sem mudar os badges do tema claro.
+- **Verificação.** Quebrei regras de propósito (não gravar a escolha, ignorar o sistema, não aplicar `data-tema`, trocar uma cor por outra de pouco contraste) e os testes reclamaram.
+- **Efeito colateral.** O botão novo no cabeçalho fez dois testes antigos falharem, porque eles afirmavam que a página inteira não tinha botões. Ajustei os testes para olhar só a área principal.
+
 ## O que aprendi
 
 - **Prática com Git e GitHub.** Pude praticar o que aprendi sobre Git, GitHub e Actions, e publiquei pela primeira vez um projeto no GitHub Pages.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Testes da tela de detalhe: leitura, botões por perfil, ações e gravação.
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Status } from '../domain/constantes';
@@ -47,7 +47,8 @@ describe('tela de detalhe', () => {
     renderizarApp({ hash: '#/chamado/nao-existe' });
 
     expect(screen.getByText('Chamado não encontrado.')).toBeTruthy();
-    expect(screen.queryByRole('button')).toBeNull();
+    // Só a área principal: o botão de tema do cabeçalho não conta.
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('erro de leitura mostra o alerta e nenhum dado nem ação', () => {
@@ -56,7 +57,8 @@ describe('tela de detalhe', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'Não foi possível carregar o chamado. Tente novamente.',
     );
-    expect(screen.queryByRole('button')).toBeNull();
+    // Só a área principal: o botão de tema do cabeçalho não conta.
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
   it('mostra os dados do chamado e "Sem responsável"', () => {

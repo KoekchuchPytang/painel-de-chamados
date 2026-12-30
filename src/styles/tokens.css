@@ -2,6 +2,7 @@
  * Tokens: valores reutilizados em todo o CSS (cores, espaçamentos, fonte).
  * Os pares de cor seguem a tabela de contraste do design (mínimo 4,5:1 para
  * texto e 3:1 para bordas e contorno de foco).
+ * Tema escuro: os mesmos nomes de variável ganham outros valores (blocos no fim do arquivo).
  */
 :root {
   /* Texto e fundo da página */
@@ -49,6 +50,14 @@
   --badge-critica-texto: #ffffff;
   --badge-critica-fundo: #b42318;
 
+  /* Aviso de chamado parado: texto sobre fundo, cerca de 8:1 */
+  --aviso-parado-texto: #6b3f00;
+  --aviso-parado-fundo: #fff4d6;
+  --aviso-parado-borda: #b26a00;
+
+  /* Diz ao navegador quais cores nativas usar (campos, barras de rolagem) */
+  color-scheme: light;
+
   /* Espaçamentos */
   --espaco-1: 0.25rem;
   --espaco-2: 0.5rem;
@@ -60,4 +69,79 @@
   --raio-borda: 6px;
   --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --largura-maxima: 60rem;
+}
+
+/*
+ * Tema escuro. Os valores aparecem duas vezes porque o CSS não permite
+ * reaproveitar um bloco entre uma regra normal e uma @media:
+ *  1) data-tema="escuro" no <html>: a pessoa escolheu o escuro;
+ *  2) preferência do sistema, mas só se a pessoa NÃO forçou o claro
+ *     (data-tema="claro" mantém os valores de :root, acima).
+ * Contrastes calculados (WCAG): texto 14,4:1 e secundário 8,3:1 sobre o fundo;
+ * link 7,5:1; erro 7,8:1; badges entre 6,6:1 e 7,9:1 (mínimo exigido: 4,5:1).
+ */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --cor-texto: #e4e7eb;
+  --cor-texto-secundario: #9fb3c8;
+  --cor-fundo: #121820;
+  --cor-superficie: #1b2430;
+  --cor-primaria: #7aa7ff; /* texto escuro sobre ela: cerca de 7,6:1 */
+  --cor-primaria-texto: #0b1622;
+  --cor-cabecalho: #0b1622;
+  --cor-erro: #ff8a80;
+  --cor-borda-campo: #7b8794;
+  --cor-borda-card: #3e4c59;
+  --cor-foco: #7aa7ff;
+  --badge-aberto-texto: #bfdbfe;
+  --badge-aberto-fundo: #1e3a8a;
+  --badge-em-andamento-texto: #fde68a;
+  --badge-em-andamento-fundo: #78350f;
+  --badge-resolvido-texto: #bbf7d0;
+  --badge-resolvido-fundo: #14532d;
+  --badge-fechado-texto: #e4e7eb;
+  --badge-fechado-fundo: #3e4c59;
+  --badge-baixa-texto: #bae6fd;
+  --badge-baixa-fundo: #0c4a6e;
+  --badge-media-texto: #ddd6fe;
+  --badge-media-fundo: #4c1d95;
+  --badge-alta-texto: #fed7aa;
+  --badge-alta-fundo: #7c2d12;
+  --aviso-parado-texto: #fde68a;
+  --aviso-parado-fundo: #4a3200;
+  --aviso-parado-borda: #d99a1e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --cor-texto: #e4e7eb;
+    --cor-texto-secundario: #9fb3c8;
+    --cor-fundo: #121820;
+    --cor-superficie: #1b2430;
+    --cor-primaria: #7aa7ff;
+    --cor-primaria-texto: #0b1622;
+    --cor-cabecalho: #0b1622;
+    --cor-erro: #ff8a80;
+    --cor-borda-campo: #7b8794;
+    --cor-borda-card: #3e4c59;
+    --cor-foco: #7aa7ff;
+    --badge-aberto-texto: #bfdbfe;
+    --badge-aberto-fundo: #1e3a8a;
+    --badge-em-andamento-texto: #fde68a;
+    --badge-em-andamento-fundo: #78350f;
+    --badge-resolvido-texto: #bbf7d0;
+    --badge-resolvido-fundo: #14532d;
+    --badge-fechado-texto: #e4e7eb;
+    --badge-fechado-fundo: #3e4c59;
+    --badge-baixa-texto: #bae6fd;
+    --badge-baixa-fundo: #0c4a6e;
+    --badge-media-texto: #ddd6fe;
+    --badge-media-fundo: #4c1d95;
+    --badge-alta-texto: #fed7aa;
+    --badge-alta-fundo: #7c2d12;
+    --aviso-parado-texto: #fde68a;
+    --aviso-parado-fundo: #4a3200;
+    --aviso-parado-borda: #d99a1e;
+  }
 }

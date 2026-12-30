@@ -111,7 +111,7 @@ src/
 
 ## Roadmap
 
-As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues): autenticação real (Supabase), modo escuro e exportar para CSV.
+As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues): autenticação real (Supabase) e exportar para CSV.
 
 ## Licença
 

@@ -5,11 +5,15 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import type { RepositorioChamados } from './services/repositorio-chamados';
 import type { Sessao, Usuario } from './session/sessao';
+import type { PreferenciaTema } from './session/tema';
+import type { Tema } from './domain/tema';
 
 // Tudo o que o Provider guarda.
 type ValorDoContexto = {
   repositorio: RepositorioChamados;
   sessao: Sessao;
+  // Preferência de tema (claro/escuro), guardada à parte da sessão do usuário.
+  preferenciaTema: PreferenciaTema;
   // Devolve a data de agora. Vem de fora para os testes poderem usar data fixa.
   obterDataAtual: () => Date;
 };
@@ -23,11 +27,14 @@ type PropriedadesProvider = ValorDoContexto & { children: ReactNode };
 export function ProvedorApp({
   repositorio,
   sessao,
+  preferenciaTema,
   obterDataAtual,
   children,
 }: PropriedadesProvider) {
   return (
-    <ContextoApp.Provider value={{ repositorio, sessao, obterDataAtual }}>
+    <ContextoApp.Provider
+      value={{ repositorio, sessao, preferenciaTema, obterDataAtual }}
+    >
       {children}
     </ContextoApp.Provider>
   );
@@ -66,4 +73,15 @@ export function useDataAtual(): () => Date {
 export function useUsuarioAtual(): Usuario {
   const sessao = useSessao();
   return useSyncExternalStore(sessao.aoMudarUsuario, sessao.obterUsuarioAtual);
+}
+
+/** Preferência de tema (ler o tema atual e alternar). */
+export function usePreferenciaTema(): PreferenciaTema {
+  return useContextoApp().preferenciaTema;
+}
+
+/** Acompanha o tema atual: quando ele muda, o React redesenha o componente. */
+export function useTema(): Tema {
+  const preferencia = usePreferenciaTema();
+  return useSyncExternalStore(preferencia.aoMudar, preferencia.obterTema);
 }
