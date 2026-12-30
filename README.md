@@ -13,6 +13,7 @@ Mini help desk interno: pessoas abrem chamados e a equipe de suporte atende. Pro
 
 - Abrir chamados com título, descrição, categoria e prioridade, com validação dos campos.
 - Listar chamados em cards, com filtros por status, categoria e prioridade, busca por texto (sem diferenciar maiúsculas e acentos) e ordenação.
+- Exportar para CSV a lista exibida (com filtros, busca e ordenação aplicados).
 - Ver o detalhe de um chamado e comentar.
 - Assumir, avançar, reabrir e fechar chamados, de acordo com o perfil.
 - Ver um resumo com a contagem de chamados por status e por prioridade.

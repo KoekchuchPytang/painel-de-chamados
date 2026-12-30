@@ -63,6 +63,12 @@ Issue #39, feita numa sessão curta, sem spec formal.
 - **Verificação.** Quebrei regras de propósito (não gravar a escolha, ignorar o sistema, não aplicar `data-tema`, trocar uma cor por outra de pouco contraste) e os testes reclamaram.
 - **Efeito colateral.** O botão novo no cabeçalho fez dois testes antigos falharem, porque eles afirmavam que a página inteira não tinha botões. Ajustei os testes para olhar só a área principal.
 
+## Exportar para CSV
+Issue #40, feita numa sessão curta, sem spec formal.
+- **O que a IA fez.** Criou a geração do CSV como função pura em `src/domain/gerar-csv.ts` (escape de vírgula, aspas e quebra de linha, linhas separadas por `\r\n`) e o botão "Exportar CSV" na lista, que baixa exatamente os chamados exibidos. O download (Blob e link temporário) ficou num helper em `src/components`, com BOM UTF-8 para o Excel mostrar os acentos.
+- **Segurança.** Pedi proteção contra injeção de fórmulas: textos que começam com `=`, `+`, `-`, `@`, tab ou `\r` (mesmo depois de espaços) ganham um apóstrofo, antes do escape das aspas.
+- **Verificação.** Quebrei regras de propósito (não dobrar aspas, desligar a proteção, tirar o tab ou os espaços da checagem, inverter a ordem proteção/escape, inverter as linhas, tirar o BOM, o `disabled` e a revogação da URL, exportar a lista sem filtro) e os testes reclamaram em todas.
+- **Correção no teste.** O primeiro teste do BOM falhou porque `Blob.text()` descarta o BOM ao decodificar. Passei a conferir os bytes.
 ## O que aprendi
 
 - **Prática com Git e GitHub.** Pude praticar o que aprendi sobre Git, GitHub e Actions, e publiquei pela primeira vez um projeto no GitHub Pages.
