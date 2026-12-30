@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Fluxo completo de um chamado, passando pelas telas como a pessoa usaria.
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderizarApp } from '../testes/renderizar-app';
@@ -34,7 +34,8 @@ describe('fluxo completo', () => {
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
 
     // Chamado Fechado: sem ações e sem formulário de comentário.
-    expect(screen.queryByRole('button')).toBeNull();
+    // Só a área principal: o botão de tema do cabeçalho não conta.
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
     expect(screen.queryByLabelText('Comentário')).toBeNull();
     const salvo = repositorio.listarTodos()[0];
     expect(salvo.status).toBe('Fechado');

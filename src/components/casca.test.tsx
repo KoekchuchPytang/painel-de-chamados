@@ -10,6 +10,7 @@ const MENSAGEM_SOLICITANTE =
 
 afterEach(() => {
   cleanup();
+  document.documentElement.removeAttribute('data-tema');
   window.location.hash = '';
 });
 
@@ -31,5 +32,25 @@ describe('casca', () => {
     expect(criarSessao(armazenamentoSessao).obterUsuarioAtual().nome).toBe(
       'Carlos',
     );
+  });
+
+  it('o botão de modo escuro alterna o tema, aplica data-tema e guarda a escolha', async () => {
+    const { armazenamentoTema } = renderizarApp();
+    const botao = screen.getByRole('button', { name: 'Modo escuro' });
+    // Sistema claro e sem escolha: o modo escuro começa desligado.
+    expect(botao.getAttribute('aria-pressed')).toBe('false');
+
+    await userEvent.setup().click(botao);
+
+    expect(botao.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-tema')).toBe('escuro');
+    expect(armazenamentoTema.getItem('painel-de-chamados:tema')).toBe('escuro');
+  });
+
+  it('sem escolha, o botão reflete o tema escuro do sistema', () => {
+    renderizarApp({ sistemaEscuro: true });
+
+    const botao = screen.getByRole('button', { name: 'Modo escuro' });
+    expect(botao.getAttribute('aria-pressed')).toBe('true');
   });
 });

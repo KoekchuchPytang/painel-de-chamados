@@ -43,6 +43,17 @@
   margin: 0;
 }
 
+/* Botão de tema: contorno claro sobre o cabeçalho; aparece "ligado" com aria-pressed */
+.botao-tema {
+  color: var(--cor-cabecalho-texto);
+  background: transparent;
+  border-color: var(--cor-cabecalho-texto);
+}
+.botao-tema[aria-pressed='true'] {
+  color: var(--cor-cabecalho);
+  background: var(--cor-cabecalho-texto);
+}
+
 /* Mensagem de perfil ocupa a linha inteira abaixo dos controles */
 .mensagem-perfil {
   flex-basis: 100%;
