@@ -16,9 +16,9 @@ interface (components, pages)  ->  domínio (domain)
 
 | Pasta | Responsabilidade | Pode usar React, DOM ou localStorage? |
 |---|---|---|
-| `src/domain` | Regras de negócio como funções puras: validação, status, permissões, comentários, filtros, ordenação, resumo e chamado parado | Não |
+| `src/domain` | Regras de negócio como funções puras: validação, status, permissões, tema, comentários, filtros, ordenação, resumo e chamado parado | Não |
 | `src/services` | Repositório de chamados. O contrato é documentado em JSDoc, e a implementação usa `localStorage` | Só `localStorage` |
-| `src/session` | Usuário atual e lista de usuários de demonstração | Só `localStorage`, para o nome do usuário |
+| `src/session` | Usuário atual, lista de usuários de demonstração e preferência de tema (claro/escuro) | Só `localStorage` (nome do usuário e tema) e o atributo `data-tema` do `<html>` |
 | `src/components` | Componentes React (card, badges, formulário, filtros, menu) | React |
 | `src/pages` | Telas React (lista, novo, detalhe, resumo). As rotas ficam em `src/main.tsx`, e o repositório, a sessão e a data atual chegam por contexto (`src/contexto.tsx`) | React |
 
