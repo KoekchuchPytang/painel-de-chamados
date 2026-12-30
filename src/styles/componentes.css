@@ -140,6 +140,10 @@
 }
 
 /* ---------- Contador e mensagens ---------- */
+/* Na grade de resultados o botão não deve esticar na largura toda */
+.botao-exportar {
+  justify-self: start;
+}
 .contador {
   color: var(--cor-texto-secundario);
   font-weight: 600;
