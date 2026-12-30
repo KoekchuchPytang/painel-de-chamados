@@ -1,6 +1,6 @@
 # Arquitetura
 
-O Painel de Chamados é uma aplicação de página única, feita com JavaScript puro. Não há servidor: os dados ficam no `localStorage` do navegador.
+O Painel de Chamados é uma aplicação de página única, feita com TypeScript e React. Não há servidor: os dados ficam no `localStorage` do navegador.
 
 ## Camadas
 
@@ -14,13 +14,13 @@ interface (components, pages)  ->  domínio (domain)
    repositório (services)  ->  localStorage
 ```
 
-| Pasta | Responsabilidade | Pode usar DOM ou localStorage? |
+| Pasta | Responsabilidade | Pode usar React, DOM ou localStorage? |
 |---|---|---|
 | `src/domain` | Regras de negócio como funções puras: validação, status, permissões, comentários, filtros, ordenação, resumo e chamado parado | Não |
 | `src/services` | Repositório de chamados. O contrato é documentado em JSDoc, e a implementação usa `localStorage` | Só `localStorage` |
 | `src/session` | Usuário atual e lista de usuários de demonstração | Só `localStorage`, para o nome do usuário |
-| `src/components` | Funções que recebem dados e devolvem elementos DOM (card, badges, formulário, filtros, menu) | DOM |
-| `src/pages` | Compõem componentes em telas (lista, novo, detalhe, resumo) e ligam o roteador | DOM |
+| `src/components` | Componentes React (card, badges, formulário, filtros, menu) | React |
+| `src/pages` | Telas React (lista, novo, detalhe, resumo). As rotas ficam em `src/main.tsx`, e o repositório, a sessão e a data atual chegam por contexto (`src/contexto.tsx`) | React |
 
 A regra que sustenta o desenho é: o domínio não conhece a interface nem o armazenamento. Por isso as regras são testadas sem navegador.
 
@@ -46,7 +46,7 @@ O contrato (`src/services/repositorio-chamados.js`) tem quatro operações:
 | `salvar(dados)` | Atribui um id único e grava |
 | `atualizar(chamado)` | Substitui o chamado pelo mesmo id |
 
-JavaScript não tem interfaces, então o contrato é documentação (JSDoc) mais os testes da implementação. A implementação em `localStorage` guarda a coleção inteira em JSON sob uma única chave. Como o JSON só guarda texto, as datas são gravadas em formato ISO e convertidas de volta para `Date` na leitura.
+O contrato é um tipo TypeScript (`RepositorioChamados`), e os testes da implementação garantem que ela o cumpre. A implementação em `localStorage` guarda a coleção inteira em JSON sob uma única chave. Como o JSON só guarda texto, as datas são gravadas em formato ISO e convertidas de volta para `Date` na leitura.
 
 ### Como o Supabase entraria
 
@@ -56,10 +56,10 @@ Seria uma segunda implementação, por exemplo `repositorio-chamados-supabase.js
 
 As rotas usam o hash da URL, sem servidor: `#/` (lista), `#/novo`, `#/chamado/<id>` e `#/resumo`. Isso evita o erro 404 ao recarregar a página no GitHub Pages. Cada troca de rota destrói a página anterior, para cancelar as assinaturas que ela fez.
 
-## Segurança do DOM
+## Segurança contra injeção de HTML
 
-Todo texto que vem de uma pessoa (título, descrição, comentários, nomes) entra na página por `textContent` ou `createTextNode`. O ESLint proíbe `innerHTML`, `outerHTML` e `insertAdjacentHTML` nas pastas de interface.
+Todo texto que vem de uma pessoa (título, descrição, comentários, nomes) entra na página como conteúdo do React, que escapa o texto por padrão. O ESLint proíbe `dangerouslySetInnerHTML` em `src/components` e `src/pages`.
 
 ## Testes
 
-Cada módulo do domínio tem um arquivo `*.test.js` ao lado. Os componentes e as páginas são testados com jsdom, com armazenamento em memória e data fixa, sem tocar o `localStorage` real. O CI roda formatação, lint, testes e build em todo pull request.
+Cada módulo do domínio tem um arquivo `*.test.ts` ao lado. Os componentes e as páginas são testados com Testing Library e jsdom, com armazenamento em memória e data fixa, sem tocar o `localStorage` real. O CI roda formatação, lint, checagem de tipos, testes e build em todo pull request.

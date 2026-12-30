@@ -3,7 +3,7 @@
 [![CI](https://github.com/KoekchuchPytang/painel-de-chamados/actions/workflows/ci.yml/badge.svg)](https://github.com/KoekchuchPytang/painel-de-chamados/actions/workflows/ci.yml)
 [![Deploy](https://github.com/KoekchuchPytang/painel-de-chamados/actions/workflows/deploy.yml/badge.svg)](https://github.com/KoekchuchPytang/painel-de-chamados/actions/workflows/deploy.yml)
 
-Mini help desk interno: pessoas abrem chamados e a equipe de suporte atende. Projeto de estudo e portfólio, feito com JavaScript puro, sem frameworks de interface.
+Mini help desk interno: pessoas abrem chamados e a equipe de suporte atende. Projeto de estudo e portfólio, feito com TypeScript e React.
 
 **Site publicado:** https://koekchuchpytang.github.io/painel-de-chamados/
 
@@ -47,9 +47,9 @@ O texto completo das regras está em [`docs/plano-do-projeto.md`](docs/plano-do-
 
 ## Tecnologias
 
-- JavaScript com ES Modules, HTML e CSS
+- [TypeScript](https://www.typescriptlang.org/) (modo strict) e [React](https://react.dev/), com [react-router](https://reactrouter.com/) para as rotas
 - [Vite](https://vite.dev/) (desenvolvimento e build)
-- [Vitest](https://vitest.dev/) e jsdom (testes)
+- [Vitest](https://vitest.dev/), jsdom e Testing Library (testes)
 - ESLint e Prettier (qualidade e formatação)
 - GitHub Actions (CI e deploy) e GitHub Pages (hospedagem)
 
@@ -83,8 +83,8 @@ src/
 ├── domain/      # regras de negócio como funções puras, com testes ao lado
 ├── services/    # repositório de chamados (localStorage)
 ├── session/     # usuário atual e usuários de demonstração
-├── components/  # funções que retornam elementos DOM
-├── pages/       # lista, novo chamado, detalhe e roteador
+├── components/  # componentes React (.tsx)
+├── pages/       # telas React: lista, novo chamado, detalhe e resumo
 └── styles/      # CSS
 ```
 
@@ -93,9 +93,9 @@ src/
 - **Regras no domínio, separadas da interface.** Tudo o que é regra (validação, status, permissões, filtros, ordenação, comentários) está em `src/domain`, em funções puras que não tocam no DOM nem no `localStorage`. Isso permite testar as regras sem abrir um navegador, e a interface só chama essas funções.
 - **Repositório com contrato.** A interface lê e grava chamados por um repositório, descrito por JSDoc em `src/services`. Hoje a implementação usa `localStorage`. Trocar por um banco, como o Supabase, exige outra implementação com as mesmas operações, sem mexer nas telas.
 - **Datas como parâmetro.** As funções que dependem da data atual a recebem por parâmetro, em vez de ler o relógio do sistema. Os testes ficam previsíveis.
-- **Segurança no DOM.** Nenhum texto digitado entra na página por `innerHTML`. Os componentes usam `textContent` e `createTextNode`, e uma regra do ESLint proíbe `innerHTML` em `src/components`, `src/pages` e `src/main.js`.
-- **Rotas por hash** (`#/novo`, `#/chamado/<id>`), para o site funcionar no GitHub Pages sem erro 404 ao recarregar a página.
-- **Sem dependências desnecessárias.** O projeto só usa ferramentas de desenvolvimento (Vite, Vitest, jsdom, ESLint e Prettier).
+- **Segurança contra injeção de HTML.** O React escapa todo texto por padrão, e uma regra do ESLint proíbe `dangerouslySetInnerHTML` nos componentes e nas telas. Há testes que confirmam que um título ou comentário com `<b>` aparece como texto.
+- **Rotas por hash** (`#/novo`, `#/chamado/<id>`, `#/resumo`) com o `HashRouter` do react-router, para o site funcionar no GitHub Pages sem erro 404 ao recarregar a página.
+- **Domínio sem React.** `src/domain` só tem TypeScript puro, sem React nem DOM. A migração de JavaScript para TypeScript e React trocou a interface sem mudar nenhuma regra de negócio, e os testes do domínio continuaram os mesmos.
 
 ## Documentação
 
@@ -111,7 +111,7 @@ src/
 
 ## Roadmap
 
-As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues): autenticação real (Supabase), modo escuro, exportar para CSV, migração para TypeScript e para React.
+As melhorias planejadas estão nas [issues abertas](https://github.com/KoekchuchPytang/painel-de-chamados/issues): autenticação real (Supabase), modo escuro e exportar para CSV.
 
 ## Licença
 

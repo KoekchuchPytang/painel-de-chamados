@@ -1,13 +1,10 @@
 # Estrutura e convenções
-- src/domain: funções puras, sem DOM, sem localStorage, com testes ao lado (*.test.ts, ou *.test.js até serem convertidos). Funções que dependem de data recebem a data como parâmetro.
+- src/domain: funções puras, sem DOM, sem localStorage, com testes ao lado (*.test.ts). Funções que dependem de data recebem a data como parâmetro.
 - src/services: repositórios
-- src/components: componentes React (.tsx); os antigos, que retornam elementos DOM, ficam até a migração terminar
+- src/components: componentes React (.tsx)
 - src/pages: telas React compostas por componentes
 - src/session: perfil atual
 
-# Testes na migração
-- Os testes de src/domain, src/services e src/session não devem ser reescritos: só trocam a extensão para .ts quando o arquivo é convertido.
-- Testes de telas e componentes React: Testing Library, um teste por comportamento (sem listas gigantes de casos). Mantenha os testes de segurança (texto com HTML aparece como texto), de permissão por perfil e de erro de leitura ou gravação.
 
 # Git
 - Uma tarefa = uma branch (feat/, fix/, test/, docs/, chore/, ci/) = um PR.
